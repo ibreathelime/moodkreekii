@@ -119,7 +119,9 @@ export function CanvasWorkspace({
           const rect = e.currentTarget.getBoundingClientRect();
           onDropAsset(assetId, e.clientX - rect.left, e.clientY - rect.top);
         }}
-        className="relative mx-auto h-[1400px] w-full max-w-[1200px] overflow-hidden border border-border bg-background shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+        style={{ backgroundColor: "#ffffff", borderColor: "#e6e2da" }}
+        className="relative mx-auto h-[1400px] w-full max-w-[1200px] overflow-hidden border shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+
       >
         {items.length === 0 && (
           <p className="pointer-events-none absolute inset-x-0 top-1/2 text-center text-sm text-muted-foreground">

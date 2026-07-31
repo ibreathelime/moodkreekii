@@ -12,7 +12,7 @@ import { useSession } from "@/hooks/useSession";
 type Mode = "signin" | "signup";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { mode?: Mode } => ({
+  validateSearch: (search: Record<string, unknown>): { mode: Mode | undefined } => ({
     mode: search.mode === "signin" ? "signin" : search.mode === "signup" ? "signup" : undefined,
   }),
   head: () => ({

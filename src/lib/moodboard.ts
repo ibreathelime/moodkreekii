@@ -1,6 +1,14 @@
+import { supabase } from "@/integrations/supabase/client";
+
+export const IMAGE_BUCKET = "moodboard-images";
+const SIGNED_URL_TTL = 60 * 60 * 24 * 7; // 7 days
+
 export type Asset = {
   id: string;
   name: string;
+  /** storage path inside the moodboard-images bucket */
+  path: string;
+  /** resolved (signed) url for display — not persisted */
   src: string;
   width: number;
   height: number;
@@ -9,6 +17,7 @@ export type Asset = {
 export type CanvasItem = {
   id: string;
   assetId: string;
+  path: string;
   src: string;
   name: string;
   x: number;
@@ -26,7 +35,28 @@ export type ProjectInfo = {
   userRole: string;
 };
 
-export const STORAGE_KEY = "moodboard-state-v1";
+export type MoodboardRow = {
+  id: string;
+  user_id: string;
+  name: string;
+  description: string;
+  collaborators: string;
+  user_name: string;
+  user_role: string;
+  thumbnail_url: string | null;
+  items: unknown;
+  assets: unknown;
+  created_at: string;
+  updated_at: string;
+};
+
+export const DEFAULT_INFO: ProjectInfo = {
+  name: "Untitled Moodboard",
+  description: "",
+  collaborators: "",
+  userName: "",
+  userRole: "Designer",
+};
 
 export function slugify(value: string) {
   return (
@@ -38,24 +68,88 @@ export function slugify(value: string) {
   );
 }
 
-export function readImageFile(file: File): Promise<Asset> {
+function imageDimensions(src: string): Promise<{ width: number; height: number }> {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Could not read file"));
-    reader.onload = () => {
-      const src = String(reader.result);
-      const img = new Image();
-      img.onload = () =>
-        resolve({
-          id: crypto.randomUUID(),
-          name: file.name,
-          src,
-          width: img.naturalWidth,
-          height: img.naturalHeight,
-        });
-      img.onerror = () => reject(new Error("Could not decode image"));
-      img.src = src;
-    };
-    reader.readAsDataURL(file);
+    const img = new Image();
+    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onerror = () => reject(new Error("Could not decode image"));
+    img.src = src;
   });
+}
+
+export async function signPath(path: string): Promise<string> {
+  const { data, error } = await supabase.storage
+    .from(IMAGE_BUCKET)
+    .createSignedUrl(path, SIGNED_URL_TTL);
+  if (error || !data?.signedUrl) throw error ?? new Error("Could not sign image url");
+  return data.signedUrl;
+}
+
+export async function signPaths(paths: string[]): Promise<Record<string, string>> {
+  const unique = Array.from(new Set(paths.filter(Boolean)));
+  if (!unique.length) return {};
+  const { data, error } = await supabase.storage
+    .from(IMAGE_BUCKET)
+    .createSignedUrls(unique, SIGNED_URL_TTL);
+  if (error || !data) return {};
+  const map: Record<string, string> = {};
+  for (const entry of data) {
+    if (entry.path && entry.signedUrl) map[entry.path] = entry.signedUrl;
+  }
+  return map;
+}
+
+/** Uploads an image to the user's folder and returns a ready-to-use asset. */
+export async function uploadAsset(file: File, userId: string): Promise<Asset> {
+  const extension = file.name.split(".").pop()?.toLowerCase() ?? "png";
+  const path = `${userId}/${crypto.randomUUID()}.${extension}`;
+  const { error } = await supabase.storage
+    .from(IMAGE_BUCKET)
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw error;
+
+  const src = await signPath(path);
+  const { width, height } = await imageDimensions(src);
+  return { id: crypto.randomUUID(), name: file.name, path, src, width, height };
+}
+
+type SerializedAsset = Pick<Asset, "id" | "name" | "path" | "width" | "height">;
+type SerializedItem = Omit<CanvasItem, "src">;
+
+export function serializeAssets(assets: Asset[]): SerializedAsset[] {
+  return assets.map(({ id, name, path, width, height }) => ({ id, name, path, width, height }));
+}
+
+export function serializeItems(items: CanvasItem[]): SerializedItem[] {
+  return items.map(({ id, assetId, path, name, x, y, width, height, z }) => ({
+    id,
+    assetId,
+    path,
+    name,
+    x,
+    y,
+    width,
+    height,
+    z,
+  }));
+}
+
+export async function hydrateBoard(row: MoodboardRow) {
+  const rawAssets = (Array.isArray(row.assets) ? row.assets : []) as SerializedAsset[];
+  const rawItems = (Array.isArray(row.items) ? row.items : []) as SerializedItem[];
+  const urls = await signPaths([
+    ...rawAssets.map((a) => a.path),
+    ...rawItems.map((i) => i.path),
+  ]);
+
+  const assets: Asset[] = rawAssets.map((a) => ({ ...a, src: urls[a.path] ?? "" }));
+  const items: CanvasItem[] = rawItems.map((i) => ({ ...i, src: urls[i.path] ?? "" }));
+  const info: ProjectInfo = {
+    name: row.name,
+    description: row.description,
+    collaborators: row.collaborators,
+    userName: row.user_name,
+    userRole: row.user_role,
+  };
+  return { assets, items, info };
 }

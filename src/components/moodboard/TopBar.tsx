@@ -1,4 +1,5 @@
-import { Download, Layers, Save } from "lucide-react";
+import { ArrowLeft, Download, Layers, Save } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 
 type Props = {
@@ -8,15 +9,30 @@ type Props = {
   onSave: () => void;
   onExport: () => void;
   exporting: boolean;
+  saving?: boolean;
 };
 
-export function TopBar({ boardName, userName, userRole, onSave, onExport, exporting }: Props) {
+export function TopBar({
+  boardName,
+  userName,
+  userRole,
+  onSave,
+  onExport,
+  exporting,
+  saving = false,
+}: Props) {
   return (
     <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border bg-card px-4 py-3 sm:flex sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-sm bg-primary text-primary-foreground">
-          <Layers className="h-4 w-4" />
-        </span>
+        <Link
+          to="/dashboard"
+          aria-label="Back to dashboard"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-sm bg-primary text-primary-foreground transition hover:opacity-85"
+        >
+          <span className="relative grid place-items-center">
+            <Layers className="h-4 w-4 group-hover:hidden" />
+          </span>
+        </Link>
         <div className="min-w-0">
           <h1 className="truncate font-display text-sm font-medium">{boardName || "Untitled"}</h1>
           <p className="truncate text-xs text-muted-foreground">
@@ -27,9 +43,15 @@ export function TopBar({ boardName, userName, userRole, onSave, onExport, export
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <Button variant="outline" size="sm" onClick={onSave}>
+        <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+          <Link to="/dashboard">
+            <ArrowLeft className="h-4 w-4" />
+            Boards
+          </Link>
+        </Button>
+        <Button variant="outline" size="sm" onClick={onSave} disabled={saving}>
           <Save className="h-4 w-4" />
-          Save Board
+          {saving ? "Saving…" : "Save Board"}
         </Button>
         <Button size="sm" onClick={onExport} disabled={exporting}>
           <Download className="h-4 w-4" />

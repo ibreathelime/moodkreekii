@@ -18,17 +18,17 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Moodboard Studio — Visual Boards for Creative Teams" },
+      { title: "Moodcreek — Visual Boards for Creative Teams" },
       {
         name: "description",
         content:
           "Build moodboards in the browser: upload images, drag them onto an infinite-feeling canvas, resize freely, and export a high-quality PNG.",
       },
-      { property: "og:title", content: "Moodboard Studio — Visual Boards for Creative Teams" },
+      { property: "og:title", content: "Moodcreek — Visual Boards for Creative Teams" },
       {
         property: "og:description",
         content:
-          "Upload, arrange and resize images on a clean canvas, then export your moodboard as a high-quality PNG.",
+          "Build moodboards in the browser: upload images, drag them onto an infinite-feeling canvas, resize freely, and export a high-quality PNG.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

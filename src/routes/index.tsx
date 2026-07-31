@@ -96,7 +96,11 @@ function MoodboardPage() {
   const handleUpload = async (files: FileList | null) => {
     if (!files?.length) return;
     const images = Array.from(files).filter((f) => f.type.startsWith("image/"));
-    if (!images.length) return toast.error("Only image files are supported.");
+    if (!images.length) {
+      toast.error("Only image files are supported.");
+      return;
+    }
+
     try {
       const loaded = await Promise.all(images.map(readImageFile));
       setAssets((prev) => [...prev, ...loaded]);

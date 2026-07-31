@@ -139,6 +139,20 @@ function MoodboardPage() {
     if (!node) return;
     setSelectedId(null);
     setExporting(true);
+    // html2canvas cannot parse oklch() colors, so neutralise them with sRGB
+    // fallbacks for the duration of the capture.
+    const patch = document.createElement("style");
+    patch.textContent = `*, *::before, *::after {
+      color: #2b2620 !important;
+      background-color: transparent !important;
+      border-color: #e6e2da !important;
+      outline-color: #e6e2da !important;
+      box-shadow: none !important;
+    }
+    html, body { background-color: #ffffff !important; }
+    [data-export-surface] { background-color: #ffffff !important; }`;
+    document.head.appendChild(patch);
+
     try {
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const html2canvas = (await import("html2canvas")).default;
@@ -156,10 +170,11 @@ function MoodboardPage() {
     } catch (err) {
       console.error("export error", err);
       toast.error("Export failed. Please try again.");
-
     } finally {
+      patch.remove();
       setExporting(false);
     }
+
   };
 
   return (

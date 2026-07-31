@@ -153,8 +153,10 @@ function MoodboardPage() {
       link.href = rendered.toDataURL("image/png", 1);
       link.click();
       toast.success("Exported as PNG");
-    } catch {
+    } catch (err) {
+      console.error("export error", err);
       toast.error("Export failed. Please try again.");
+
     } finally {
       setExporting(false);
     }

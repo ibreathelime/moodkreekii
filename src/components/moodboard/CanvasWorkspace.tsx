@@ -105,6 +105,8 @@ export function CanvasWorkspace({
     <div className="min-w-0 flex-1 overflow-auto bg-canvas p-6">
       <div
         ref={canvasRef}
+        data-export-surface
+
         onPointerDown={(e) => {
           if (e.target === e.currentTarget) onSelect(null);
         }}

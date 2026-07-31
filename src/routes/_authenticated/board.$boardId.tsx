@@ -1,0 +1,324 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
+
+import { AssetLibrary } from "@/components/moodboard/AssetLibrary";
+import { CanvasWorkspace } from "@/components/moodboard/CanvasWorkspace";
+import { ProjectInfoPanel } from "@/components/moodboard/ProjectInfoPanel";
+import { TopBar } from "@/components/moodboard/TopBar";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  DEFAULT_INFO,
+  IMAGE_BUCKET,
+  hydrateBoard,
+  serializeAssets,
+  serializeItems,
+  slugify,
+  uploadAsset,
+  type Asset,
+  type CanvasItem,
+  type MoodboardRow,
+  type ProjectInfo,
+} from "@/lib/moodboard";
+
+export const Route = createFileRoute("/_authenticated/board/$boardId")({
+  head: () => ({
+    meta: [
+      { title: "Moodboard Studio — Moodcreek" },
+      {
+        name: "description",
+        content:
+          "Arrange, resize and layer images on an open canvas, then save the board to your account or export it as a PNG.",
+      },
+      { property: "og:title", content: "Moodboard Studio — Moodcreek" },
+      {
+        property: "og:description",
+        content:
+          "Arrange, resize and layer images on an open canvas, then save the board to your account or export it as a PNG.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: BoardPage,
+});
+
+const EXPORT_PATCH = `*, *::before, *::after {
+  color: #2b2620 !important;
+  background-color: transparent !important;
+  border-color: #e6e2da !important;
+  outline-color: #e6e2da !important;
+  box-shadow: none !important;
+}
+html, body { background-color: #ffffff !important; }
+[data-export-surface] { background-color: #ffffff !important; }`;
+
+async function captureCanvas(node: HTMLElement, scale: number) {
+  // html2canvas cannot parse oklch() colors, so neutralise them with sRGB
+  // fallbacks for the duration of the capture.
+  const patch = document.createElement("style");
+  patch.textContent = EXPORT_PATCH;
+  document.head.appendChild(patch);
+  try {
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const html2canvas = (await import("html2canvas")).default;
+    return await html2canvas(node, {
+      backgroundColor: "#ffffff",
+      scale,
+      useCORS: true,
+      logging: false,
+    });
+  } finally {
+    patch.remove();
+  }
+}
+
+function BoardPage() {
+  const { boardId } = Route.useParams();
+  const navigate = useNavigate();
+
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [items, setItems] = useState<CanvasItem[]>([]);
+  const [info, setInfo] = useState<ProjectInfo>(DEFAULT_INFO);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(boardId !== "new");
+  const [userId, setUserId] = useState<string | null>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase.auth.getUser();
+      if (cancelled) return;
+      const user = data.user;
+      setUserId(user?.id ?? null);
+
+      if (boardId === "new") {
+        setAssets([]);
+        setItems([]);
+        setInfo({
+          ...DEFAULT_INFO,
+          userName: (user?.user_metadata?.full_name as string) || user?.email?.split("@")[0] || "",
+        });
+        setLoading(false);
+        return;
+      }
+
+      const { data: row, error } = await supabase
+        .from("moodboards")
+        .select("*")
+        .eq("id", boardId)
+        .maybeSingle();
+
+      if (cancelled) return;
+      if (error || !row) {
+        toast.error("That moodboard could not be found");
+        navigate({ to: "/dashboard", replace: true });
+        return;
+      }
+
+      const hydrated = await hydrateBoard(row as unknown as MoodboardRow);
+      if (cancelled) return;
+      setAssets(hydrated.assets);
+      setItems(hydrated.items);
+      setInfo(hydrated.info);
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [boardId, navigate]);
+
+  const nextZ = useCallback(
+    () => items.reduce((max, i) => Math.max(max, i.z), 0) + 1,
+    [items],
+  );
+
+  const placeAsset = useCallback((asset: Asset, x: number, y: number) => {
+    const ratio = asset.height / asset.width || 1;
+    const width = Math.min(280, asset.width);
+    setItems((prev) => [
+      ...prev,
+      {
+        id: crypto.randomUUID(),
+        assetId: asset.id,
+        path: asset.path,
+        src: asset.src,
+        name: asset.name,
+        x: Math.max(0, x - width / 2),
+        y: Math.max(0, y - (width * ratio) / 2),
+        width,
+        height: width * ratio,
+        z: prev.reduce((max, i) => Math.max(max, i.z), 0) + 1,
+      },
+    ]);
+  }, []);
+
+  const handleUpload = async (files: FileList | null) => {
+    if (!files?.length || !userId) return;
+    const images = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    if (!images.length) {
+      toast.error("Only image files are supported.");
+      return;
+    }
+    try {
+      const loaded = await Promise.all(images.map((file) => uploadAsset(file, userId)));
+      setAssets((prev) => [...prev, ...loaded]);
+      toast.success(`${loaded.length} image${loaded.length > 1 ? "s" : ""} added to library`);
+    } catch {
+      toast.error("Some images could not be uploaded.");
+    }
+  };
+
+  const handleUpdate = useCallback((id: string, patch: Partial<CanvasItem>) => {
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));
+  }, []);
+
+  const handleSelect = useCallback(
+    (id: string | null) => {
+      setSelectedId(id);
+      if (id) {
+        const top = nextZ();
+        setItems((prev) => prev.map((i) => (i.id === id && i.z < top - 1 ? { ...i, z: top } : i)));
+      }
+    },
+    [nextZ],
+  );
+
+  const handleSave = async () => {
+    if (!userId) return;
+    setSelectedId(null);
+    setSaving(true);
+    try {
+      let thumbnailPath: string | null = null;
+      const node = canvasRef.current;
+      if (node && items.length) {
+        try {
+          const rendered = await captureCanvas(node, 0.5);
+          const blob = await new Promise<Blob | null>((resolve) =>
+            rendered.toBlob(resolve, "image/png", 0.9),
+          );
+          if (blob) {
+            const path = `${userId}/thumbnails/${boardId === "new" ? crypto.randomUUID() : boardId}.png`;
+            const { error } = await supabase.storage
+              .from(IMAGE_BUCKET)
+              .upload(path, blob, { contentType: "image/png", upsert: true });
+            if (!error) thumbnailPath = path;
+          }
+        } catch {
+          /* thumbnail is best-effort */
+        }
+      }
+
+      const payload = {
+        user_id: userId,
+        name: info.name,
+        description: info.description,
+        collaborators: info.collaborators,
+        user_name: info.userName,
+        user_role: info.userRole,
+        items: serializeItems(items),
+        assets: serializeAssets(assets),
+        ...(thumbnailPath ? { thumbnail_url: thumbnailPath } : {}),
+      };
+
+      if (boardId === "new") {
+        const { data, error } = await supabase
+          .from("moodboards")
+          .insert(payload)
+          .select("id")
+          .single();
+        if (error) throw error;
+        toast.success("Board saved");
+        navigate({
+          to: "/board/$boardId",
+          params: { boardId: (data as { id: string }).id },
+          replace: true,
+        });
+      } else {
+        const { error } = await supabase.from("moodboards").update(payload).eq("id", boardId);
+        if (error) throw error;
+        toast.success("Board saved");
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save the board");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleExport = async () => {
+    const node = canvasRef.current;
+    if (!node) return;
+    setSelectedId(null);
+    setExporting(true);
+    try {
+      const rendered = await captureCanvas(node, 2);
+      const link = document.createElement("a");
+      link.download = `${slugify(info.name)}.png`;
+      link.href = rendered.toDataURL("image/png", 1);
+      link.click();
+      toast.success("Exported as PNG");
+    } catch (err) {
+      console.error("export error", err);
+      toast.error("Export failed. Please try again.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="grid h-screen place-items-center bg-background text-sm text-muted-foreground">
+        Loading board…
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-screen flex-col overflow-hidden bg-background font-sans text-foreground">
+      <TopBar
+        boardName={info.name}
+        userName={info.userName}
+        userRole={info.userRole}
+        onSave={handleSave}
+        onExport={handleExport}
+        exporting={exporting}
+        saving={saving}
+      />
+
+      <div className="flex min-h-0 flex-1">
+        <div className="hidden md:flex">
+          <AssetLibrary
+            assets={assets}
+            onUpload={handleUpload}
+            onRemove={(id) => {
+              setAssets((prev) => prev.filter((a) => a.id !== id));
+              setItems((prev) => prev.filter((i) => i.assetId !== id));
+            }}
+            onAdd={(asset) => placeAsset(asset, 300, 260)}
+          />
+        </div>
+
+        <CanvasWorkspace
+          items={items}
+          canvasRef={canvasRef}
+          selectedId={selectedId}
+          onSelect={handleSelect}
+          onUpdate={handleUpdate}
+          onRemove={(id) => setItems((prev) => prev.filter((i) => i.id !== id))}
+          onDropAsset={(assetId, x, y) => {
+            const asset = assets.find((a) => a.id === assetId);
+            if (asset) placeAsset(asset, x, y);
+          }}
+        />
+
+        <div className="hidden lg:flex">
+          <ProjectInfoPanel info={info} onChange={(patch) => setInfo((p) => ({ ...p, ...patch }))} />
+        </div>
+      </div>
+    </div>
+  );
+}

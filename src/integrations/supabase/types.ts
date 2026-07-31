@@ -14,7 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      moodboards: {
+        Row: {
+          assets: Json
+          collaborators: string
+          created_at: string
+          description: string
+          id: string
+          items: Json
+          name: string
+          thumbnail_url: string | null
+          updated_at: string
+          user_id: string
+          user_name: string
+          user_role: string
+        }
+        Insert: {
+          assets?: Json
+          collaborators?: string
+          created_at?: string
+          description?: string
+          id?: string
+          items?: Json
+          name?: string
+          thumbnail_url?: string | null
+          updated_at?: string
+          user_id: string
+          user_name?: string
+          user_role?: string
+        }
+        Update: {
+          assets?: Json
+          collaborators?: string
+          created_at?: string
+          description?: string
+          id?: string
+          items?: Json
+          name?: string
+          thumbnail_url?: string | null
+          updated_at?: string
+          user_id?: string
+          user_name?: string
+          user_role?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

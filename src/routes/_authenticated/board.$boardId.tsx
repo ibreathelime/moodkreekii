@@ -45,10 +45,10 @@ export const Route = createFileRoute("/_authenticated/board/$boardId")({
 });
 
 const EXPORT_PATCH = `*, *::before, *::after {
-  color: #2b2620 !important;
+  color: #000000 !important;
   background-color: transparent !important;
-  border-color: #e6e2da !important;
-  outline-color: #e6e2da !important;
+  border-color: #000000 !important;
+  outline-color: #000000 !important;
   box-shadow: none !important;
 }
 html, body { background-color: #ffffff !important; }
@@ -284,7 +284,7 @@ function BoardPage() {
 
   if (loading) {
     return (
-      <div className="grid h-screen place-items-center bg-background text-sm text-muted-foreground">
+      <div className="nb-label grid h-screen place-items-center bg-background text-xs font-black">
         Loading board…
       </div>
     );

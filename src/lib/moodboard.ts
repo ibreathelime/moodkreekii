@@ -113,15 +113,28 @@ export async function uploadAsset(file: File, userId: string): Promise<Asset> {
   return { id: crypto.randomUUID(), name: file.name, path, src, width, height };
 }
 
-type SerializedAsset = Pick<Asset, "id" | "name" | "path" | "width" | "height">;
-type SerializedItem = Omit<CanvasItem, "src">;
+type SerializedAsset = Pick<Asset, "id" | "name" | "path" | "width" | "height"> & {
+  /** absolute url for externally-sourced (e.g. Pinterest) assets */
+  src?: string;
+};
+type SerializedItem = Omit<CanvasItem, "src"> & { src?: string };
+
+/** remote assets have no storage path, so their url is persisted instead */
+const remoteSrc = (path: string, src: string) => (path ? {} : { src });
 
 export function serializeAssets(assets: Asset[]): SerializedAsset[] {
-  return assets.map(({ id, name, path, width, height }) => ({ id, name, path, width, height }));
+  return assets.map(({ id, name, path, width, height, src }) => ({
+    id,
+    name,
+    path,
+    width,
+    height,
+    ...remoteSrc(path, src),
+  }));
 }
 
 export function serializeItems(items: CanvasItem[]): SerializedItem[] {
-  return items.map(({ id, assetId, path, name, x, y, width, height, z }) => ({
+  return items.map(({ id, assetId, path, name, x, y, width, height, z, src }) => ({
     id,
     assetId,
     path,
@@ -131,6 +144,7 @@ export function serializeItems(items: CanvasItem[]): SerializedItem[] {
     width,
     height,
     z,
+    ...remoteSrc(path, src),
   }));
 }
 
@@ -142,8 +156,8 @@ export async function hydrateBoard(row: MoodboardRow) {
     ...rawItems.map((i) => i.path),
   ]);
 
-  const assets: Asset[] = rawAssets.map((a) => ({ ...a, src: urls[a.path] ?? "" }));
-  const items: CanvasItem[] = rawItems.map((i) => ({ ...i, src: urls[i.path] ?? "" }));
+  const assets: Asset[] = rawAssets.map((a) => ({ ...a, src: urls[a.path] ?? a.src ?? "" }));
+  const items: CanvasItem[] = rawItems.map((i) => ({ ...i, src: urls[i.path] ?? i.src ?? "" }));
   const info: ProjectInfo = {
     name: row.name,
     description: row.description,

@@ -163,6 +163,7 @@ export function CanvasWorkspace({
               <img
                 src={item.src}
                 alt={item.name}
+                crossOrigin="anonymous"
                 draggable={false}
                 className="pointer-events-none h-full w-full object-cover"
               />

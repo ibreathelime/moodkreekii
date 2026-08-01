@@ -10,15 +10,15 @@ type Props = {
 
 export function ProjectInfoPanel({ info, onChange }: Props) {
   return (
-    <aside className="flex w-72 shrink-0 flex-col border-l border-border bg-card">
-      <div className="border-b border-border px-4 py-3">
-        <h2 className="font-display text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">
+    <aside className="flex w-72 shrink-0 flex-col border-l-4 border-foreground bg-card">
+      <div className="border-b-4 border-foreground bg-secondary px-4 py-3">
+        <h2 className="font-display text-xs font-black tracking-[0.14em] text-foreground uppercase">
           Project info
         </h2>
       </div>
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label htmlFor="mb-name">Moodboard name</Label>
           <Input
             id="mb-name"
@@ -27,7 +27,7 @@ export function ProjectInfoPanel({ info, onChange }: Props) {
           />
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label htmlFor="mb-desc">Project description</Label>
           <Textarea
             id="mb-desc"
@@ -37,7 +37,7 @@ export function ProjectInfoPanel({ info, onChange }: Props) {
           />
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label htmlFor="mb-collab">Collaborators</Label>
           <Textarea
             id="mb-collab"
@@ -48,7 +48,7 @@ export function ProjectInfoPanel({ info, onChange }: Props) {
           />
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label htmlFor="mb-user">Current user name</Label>
           <Input
             id="mb-user"
@@ -57,7 +57,7 @@ export function ProjectInfoPanel({ info, onChange }: Props) {
           />
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label htmlFor="mb-role">Current user role</Label>
           <Input
             id="mb-role"

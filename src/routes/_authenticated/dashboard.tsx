@@ -75,14 +75,16 @@ function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
-      <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3 sm:px-8">
+      <header className="flex items-center justify-between border-b-4 border-foreground bg-card px-4 py-3 sm:px-8">
         <div className="flex items-center gap-3">
-          <span className="grid h-8 w-8 place-items-center rounded-sm bg-primary text-primary-foreground">
+          <span className="nb-shadow-sm grid h-9 w-9 place-items-center border-4 border-foreground bg-primary text-foreground">
             <Layers className="h-4 w-4" />
           </span>
-          <span className="font-display text-sm font-medium">Moodcreek</span>
+          <span className="font-display text-sm font-black tracking-[0.1em] uppercase">
+            Moodcreek
+          </span>
         </div>
-        <Button variant="ghost" size="sm" onClick={handleSignOut}>
+        <Button variant="outline" size="sm" onClick={handleSignOut}>
           <LogOut className="h-4 w-4" />
           Sign out
         </Button>
@@ -91,37 +93,41 @@ function DashboardPage() {
       <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl font-medium">Your moodboards</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <h1 className="font-display text-4xl leading-none font-black uppercase">
+              Your moodboards
+            </h1>
+            <p className="mt-3 max-w-xl text-sm font-medium">
               Open a board to keep working — everything is restored exactly as you left it.
             </p>
           </div>
         </div>
 
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <Link
             to="/board/$boardId"
             params={{ boardId: "new" }}
-            className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-sm border-2 border-dashed border-border bg-card text-muted-foreground transition hover:border-primary hover:text-primary"
+            className="nb-shadow nb-press flex min-h-[240px] flex-col items-center justify-center gap-3 border-4 border-foreground bg-primary text-foreground hover:bg-secondary"
           >
-            <Plus className="h-8 w-8" />
-            <span className="font-display text-base font-medium">Create New Moodboard</span>
+            <Plus className="h-10 w-10" strokeWidth={3} />
+            <span className="font-display text-sm font-black tracking-[0.08em] uppercase">
+              Create New Moodboard
+            </span>
           </Link>
 
           {loading
             ? Array.from({ length: 2 }).map((_, i) => (
                 <div
                   key={i}
-                  className="min-h-[220px] animate-pulse rounded-sm border border-border bg-muted/40"
+                  className="nb-shadow min-h-[240px] animate-pulse border-4 border-foreground bg-muted"
                 />
               ))
             : boards.map((board) => (
                 <div
                   key={board.id}
-                  className="group relative overflow-hidden rounded-sm border border-border bg-card"
+                  className="nb-shadow group relative border-4 border-foreground bg-card"
                 >
                   <Link to="/board/$boardId" params={{ boardId: board.id }} className="block">
-                    <div className="aspect-[4/3] w-full overflow-hidden bg-muted">
+                    <div className="aspect-[4/3] w-full overflow-hidden border-b-4 border-foreground bg-muted">
                       {board.thumbnail_url && thumbs[board.thumbnail_url] ? (
                         <img
                           src={thumbs[board.thumbnail_url]}
@@ -130,17 +136,19 @@ function DashboardPage() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="grid h-full w-full place-items-center text-xs text-muted-foreground">
+                        <div className="nb-label grid h-full w-full place-items-center text-[11px] font-black">
                           No preview yet
                         </div>
                       )}
                     </div>
-                    <div className="space-y-1 p-4">
-                      <h2 className="truncate font-display text-base font-medium">{board.name}</h2>
-                      <p className="text-xs tracking-wide text-muted-foreground uppercase">
+                    <div className="space-y-2 p-4">
+                      <h2 className="truncate font-display text-base font-black uppercase">
+                        {board.name}
+                      </h2>
+                      <span className="nb-label inline-block border-2 border-foreground bg-secondary px-2 py-0.5 text-[10px] font-black">
                         {board.user_role || "No role set"}
-                      </p>
-                      <p className="line-clamp-2 pt-1 text-sm leading-relaxed text-muted-foreground">
+                      </span>
+                      <p className="line-clamp-2 pt-1 text-sm leading-relaxed font-medium">
                         {board.description || "No description yet."}
                       </p>
                     </div>
@@ -149,7 +157,7 @@ function DashboardPage() {
                     type="button"
                     aria-label={`Delete ${board.name}`}
                     onClick={() => handleDelete(board.id)}
-                    className="absolute top-2 right-2 rounded-sm bg-background/90 p-1.5 text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-destructive"
+                    className="absolute top-2 right-2 border-4 border-foreground bg-card p-1.5 opacity-0 transition group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -158,9 +166,7 @@ function DashboardPage() {
         </div>
 
         {!loading && boards.length === 0 && (
-          <p className="mt-8 text-sm text-muted-foreground">
-            No boards yet — create your first one above.
-          </p>
+          <p className="mt-8 text-sm font-medium">No boards yet — create your first one above.</p>
         )}
       </main>
     </div>

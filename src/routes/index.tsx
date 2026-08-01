@@ -36,18 +36,21 @@ function LandingPage() {
   }, [loading, session, navigate]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center font-sans text-foreground">
-      <span className="mb-6 grid h-12 w-12 place-items-center rounded-sm bg-primary text-primary-foreground">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-6 py-16 text-center font-sans text-foreground">
+      <span className="nb-shadow mb-8 grid h-14 w-14 place-items-center border-4 border-foreground bg-primary text-foreground">
         <Layers className="h-6 w-6" />
       </span>
-      <h1 className="max-w-2xl font-display text-4xl leading-tight font-medium sm:text-5xl">
+      <p className="nb-label nb-shadow-sm mb-6 border-4 border-foreground bg-secondary px-3 py-1 text-[11px] font-black">
+        Moodcreek
+      </p>
+      <h1 className="max-w-3xl font-display text-4xl leading-[1.05] font-black tracking-tight uppercase sm:text-6xl">
         Moodboards that stay exactly where you left them.
       </h1>
-      <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground">
+      <p className="mt-6 max-w-xl text-sm leading-relaxed font-medium">
         Upload images, drag them onto an open canvas, resize and layer freely — then save the board
         to your account and pick it up again from any device.
       </p>
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
         <Button asChild size="lg">
           <Link to="/auth">
             Get started

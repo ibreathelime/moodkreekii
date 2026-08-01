@@ -1,17 +1,55 @@
-import { useRef } from "react";
-import { ImagePlus, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { Check, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Asset } from "@/lib/moodboard";
+import {
+  MOCK_ACCOUNT,
+  MOCK_BOARDS,
+  connectPinterest,
+  importBoard,
+  type PinterestBoard,
+} from "@/lib/pinterest";
 
 type Props = {
   assets: Asset[];
   onUpload: (files: FileList | null) => void;
   onRemove: (id: string) => void;
   onAdd: (asset: Asset) => void;
+  onImport: (assets: Asset[]) => void;
 };
 
-export function AssetLibrary({ assets, onUpload, onRemove, onAdd }: Props) {
+type Tab = "uploads" | "imported";
+
+export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [tab, setTab] = useState<Tab>("uploads");
+  const [account, setAccount] = useState<typeof MOCK_ACCOUNT | null>(null);
+  const [connecting, setConnecting] = useState(false);
+  const [importingId, setImportingId] = useState<string | null>(null);
+
+  const uploads = assets.filter((a) => a.path);
+  const imported = assets.filter((a) => !a.path);
+  const visible = tab === "uploads" ? uploads : imported;
+
+  const handleConnect = async () => {
+    setConnecting(true);
+    try {
+      setAccount(await connectPinterest());
+    } finally {
+      setConnecting(false);
+    }
+  };
+
+  const handleImport = async (board: PinterestBoard) => {
+    setImportingId(board.id);
+    try {
+      const pins = await importBoard(board);
+      onImport(pins);
+      setTab("imported");
+    } finally {
+      setImportingId(null);
+    }
+  };
 
   return (
     <aside className="flex w-64 shrink-0 flex-col border-r border-border bg-card">
@@ -39,18 +77,43 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd }: Props) {
         </Button>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
-        {assets.length === 0 ? (
+      <div className="grid grid-cols-2 gap-1 px-3">
+        {(
+          [
+            ["uploads", `Uploads (${uploads.length})`],
+            ["imported", `Imported Saves (${imported.length})`],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            className={`rounded-sm px-2 py-1.5 text-[11px] leading-tight transition ${
+              tab === key
+                ? "bg-secondary text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-3 pb-4">
+        {visible.length === 0 ? (
           <p className="px-1 py-6 text-xs leading-relaxed text-muted-foreground">
-            No assets yet. Upload images, then drag them onto the canvas.
+            {tab === "uploads"
+              ? "No assets yet. Upload images, then drag them onto the canvas."
+              : "No imported saves yet. Connect Pinterest below and open a board."}
           </p>
         ) : (
           <ul className="grid grid-cols-2 gap-2">
-            {assets.map((asset) => (
+            {visible.map((asset) => (
               <li key={asset.id} className="group relative">
                 <img
                   src={asset.src}
                   alt={asset.name}
+                  crossOrigin="anonymous"
                   draggable
                   onDragStart={(e) => {
                     e.dataTransfer.setData("application/x-asset-id", asset.id);
@@ -66,6 +129,64 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd }: Props) {
                   className="absolute top-1 right-1 rounded-sm bg-background/85 p-1 text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-destructive"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="border-t border-border p-3">
+        <div className="mb-2 flex items-center justify-between">
+          <h3 className="font-display text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
+            Pinterest
+          </h3>
+          {account && (
+            <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+              <Check className="h-3 w-3" />
+              {account.username}
+            </span>
+          )}
+        </div>
+
+        {!account ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full"
+            onClick={handleConnect}
+            disabled={connecting}
+          >
+            {connecting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {connecting ? "Connecting…" : "Connect Pinterest"}
+          </Button>
+        ) : (
+          <ul className="grid max-h-52 grid-cols-2 gap-2 overflow-y-auto">
+            {MOCK_BOARDS.map((board) => (
+              <li key={board.id}>
+                <button
+                  type="button"
+                  onClick={() => handleImport(board)}
+                  disabled={importingId === board.id}
+                  className="group w-full text-left"
+                >
+                  <span className="relative block">
+                    <img
+                      src={board.cover}
+                      alt=""
+                      crossOrigin="anonymous"
+                      className="aspect-square w-full rounded-sm border border-border object-cover transition group-hover:opacity-85"
+                    />
+                    {importingId === board.id && (
+                      <span className="absolute inset-0 grid place-items-center rounded-sm bg-background/70">
+                        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-1 block truncate text-[11px] leading-tight">{board.name}</span>
+                  <span className="block text-[10px] text-muted-foreground">
+                    {board.pinCount} pins
+                  </span>
                 </button>
               </li>
             ))}

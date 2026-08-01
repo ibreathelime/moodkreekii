@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, Layers, Save } from "lucide-react";
+import { ArrowLeft, Download, Layers, Save, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 
@@ -8,6 +8,7 @@ type Props = {
   userRole: string;
   onSave: () => void;
   onExport: () => void;
+  onAutoLayout: () => void;
   exporting: boolean;
   saving?: boolean;
 };
@@ -18,6 +19,7 @@ export function TopBar({
   userRole,
   onSave,
   onExport,
+  onAutoLayout,
   exporting,
   saving = false,
 }: Props) {
@@ -49,7 +51,12 @@ export function TopBar({
             Boards
           </Link>
         </Button>
+        <Button variant="secondary" size="sm" onClick={onAutoLayout}>
+          <Sparkles className="h-4 w-4" />
+          AI Auto Layout
+        </Button>
         <Button variant="outline" size="sm" onClick={onSave} disabled={saving}>
+
           <Save className="h-4 w-4" />
           {saving ? "Saving…" : "Save Board"}
         </Button>

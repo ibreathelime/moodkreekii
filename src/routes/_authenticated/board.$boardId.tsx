@@ -7,6 +7,7 @@ import { CanvasWorkspace } from "@/components/moodboard/CanvasWorkspace";
 import { ProjectInfoPanel } from "@/components/moodboard/ProjectInfoPanel";
 import { TopBar } from "@/components/moodboard/TopBar";
 import { supabase } from "@/integrations/supabase/client";
+import { autoLayout } from "@/lib/auto-layout";
 import {
   DEFAULT_INFO,
   IMAGE_BUCKET,
@@ -249,7 +250,19 @@ function BoardPage() {
     }
   };
 
+  const handleAutoLayout = () => {
+    const node = canvasRef.current;
+    if (!node || !items.length) {
+      toast.error("Add some images to the canvas first");
+      return;
+    }
+    setSelectedId(null);
+    setItems(autoLayout(items, node.clientWidth, node.clientHeight));
+    toast.success("Canvas arranged into a collage");
+  };
+
   const handleExport = async () => {
+
     const node = canvasRef.current;
     if (!node) return;
     setSelectedId(null);

@@ -51,7 +51,12 @@ export function TopBar({
             Boards
           </Link>
         </Button>
+        <Button variant="secondary" size="sm" onClick={onAutoLayout}>
+          <Sparkles className="h-4 w-4" />
+          AI Auto Layout
+        </Button>
         <Button variant="outline" size="sm" onClick={onSave} disabled={saving}>
+
           <Save className="h-4 w-4" />
           {saving ? "Saving…" : "Save Board"}
         </Button>

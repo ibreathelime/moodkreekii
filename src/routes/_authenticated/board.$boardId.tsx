@@ -285,6 +285,7 @@ function BoardPage() {
         userRole={info.userRole}
         onSave={handleSave}
         onExport={handleExport}
+        onAutoLayout={handleAutoLayout}
         exporting={exporting}
         saving={saving}
       />
@@ -299,8 +300,15 @@ function BoardPage() {
               setItems((prev) => prev.filter((i) => i.assetId !== id));
             }}
             onAdd={(asset) => placeAsset(asset, 300, 260)}
+            onImport={(imported) =>
+              setAssets((prev) => [
+                ...prev,
+                ...imported.filter((a) => !prev.some((p) => p.id === a.id)),
+              ])
+            }
           />
         </div>
+
 
         <CanvasWorkspace
           items={items}

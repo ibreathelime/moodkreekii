@@ -51,6 +51,8 @@ export function TopBar({
   onSave,
   onExport,
   onAutoLayout,
+  onGridLayout,
+
   onUndo,
   onRedo,
   canUndo,

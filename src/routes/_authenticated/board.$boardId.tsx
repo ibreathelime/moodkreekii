@@ -7,6 +7,7 @@ import { CanvasWorkspace } from "@/components/moodboard/CanvasWorkspace";
 import { ProjectInfoPanel } from "@/components/moodboard/ProjectInfoPanel";
 import { TopBar } from "@/components/moodboard/TopBar";
 import { supabase } from "@/integrations/supabase/client";
+import { useHistory } from "@/hooks/useHistory";
 import { autoLayout } from "@/lib/auto-layout";
 import {
   DEFAULT_INFO,
@@ -88,6 +89,16 @@ function BoardPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
 
+  const applyItems = useCallback((next: CanvasItem[]) => {
+    setItems(next);
+    setSelectedId(null);
+  }, []);
+  const history = useHistory(items, applyItems);
+  const historyRef = useRef(history);
+  historyRef.current = history;
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -125,6 +136,7 @@ function BoardPage() {
       setAssets(hydrated.assets);
       setItems(hydrated.items);
       setInfo(hydrated.info);
+      historyRef.current.reset();
       setLoading(false);
     })();
     return () => {
@@ -138,6 +150,7 @@ function BoardPage() {
   );
 
   const placeAsset = useCallback((asset: Asset, x: number, y: number) => {
+    historyRef.current.commit();
     const ratio = asset.height / asset.width || 1;
     const width = Math.min(280, asset.width);
     setItems((prev) => [
@@ -180,10 +193,12 @@ function BoardPage() {
   const handleSelect = useCallback(
     (id: string | null) => {
       setSelectedId(id);
-      if (id) {
-        const top = nextZ();
-        setItems((prev) => prev.map((i) => (i.id === id && i.z < top - 1 ? { ...i, z: top } : i)));
-      }
+      if (!id) return;
+      const top = nextZ();
+      const target = itemsRef.current.find((i) => i.id === id);
+      if (!target || target.z >= top - 1) return;
+      historyRef.current.commit();
+      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, z: top } : i)));
     },
     [nextZ],
   );
@@ -257,6 +272,7 @@ function BoardPage() {
       return;
     }
     setSelectedId(null);
+    historyRef.current.commit();
     setItems(autoLayout(items, node.clientWidth, node.clientHeight));
     toast.success("Canvas arranged into a collage");
   };
@@ -284,7 +300,7 @@ function BoardPage() {
 
   if (loading) {
     return (
-      <div className="nb-label grid h-screen place-items-center bg-background text-xs font-black">
+      <div className="nb-label grid h-screen place-items-center bg-background text-xs font-semibold">
         Loading board…
       </div>
     );
@@ -299,6 +315,10 @@ function BoardPage() {
         onSave={handleSave}
         onExport={handleExport}
         onAutoLayout={handleAutoLayout}
+        onUndo={history.undo}
+        onRedo={history.redo}
+        canUndo={history.canUndo}
+        canRedo={history.canRedo}
         exporting={exporting}
         saving={saving}
       />
@@ -309,6 +329,7 @@ function BoardPage() {
             assets={assets}
             onUpload={handleUpload}
             onRemove={(id) => {
+              history.commit();
               setAssets((prev) => prev.filter((a) => a.id !== id));
               setItems((prev) => prev.filter((i) => i.assetId !== id));
             }}
@@ -329,7 +350,11 @@ function BoardPage() {
           selectedId={selectedId}
           onSelect={handleSelect}
           onUpdate={handleUpdate}
-          onRemove={(id) => setItems((prev) => prev.filter((i) => i.id !== id))}
+          onBeforeChange={history.commit}
+          onRemove={(id) => {
+            history.commit();
+            setItems((prev) => prev.filter((i) => i.id !== id));
+          }}
           onDropAsset={(assetId, x, y) => {
             const asset = assets.find((a) => a.id === assetId);
             if (asset) placeAsset(asset, x, y);

@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, Layers, Save, Sparkles } from "lucide-react";
+import { ArrowLeft, Download, Layers, Redo2, Save, Sparkles, Undo2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 
@@ -9,6 +9,10 @@ type Props = {
   onSave: () => void;
   onExport: () => void;
   onAutoLayout: () => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
   exporting: boolean;
   saving?: boolean;
 };
@@ -20,26 +24,30 @@ export function TopBar({
   onSave,
   onExport,
   onAutoLayout,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
   exporting,
   saving = false,
 }: Props) {
   return (
-    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b-4 border-foreground bg-card px-4 py-3 sm:flex sm:justify-between">
+    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-foreground bg-card px-4 py-3 sm:flex sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
         <Link
           to="/dashboard"
           aria-label="Back to dashboard"
-          className="nb-shadow-sm nb-press grid h-9 w-9 shrink-0 place-items-center border-4 border-foreground bg-primary text-foreground hover:bg-secondary"
+          className="nb-shadow-sm nb-press grid h-9 w-9 shrink-0 place-items-center border border-foreground bg-primary text-foreground hover:bg-secondary"
         >
           <span className="relative grid place-items-center">
             <Layers className="h-4 w-4" />
           </span>
         </Link>
         <div className="min-w-0">
-          <h1 className="truncate font-display text-sm font-black uppercase">
+          <h1 className="truncate font-display text-sm font-semibold">
             {boardName || "Untitled"}
           </h1>
-          <p className="nb-label truncate text-[10px] font-black">
+          <p className="nb-label truncate text-[10px] font-semibold">
             {userName}
             {userRole ? ` · ${userRole}` : ""}
           </p>
@@ -53,6 +61,30 @@ export function TopBar({
             Boards
           </Link>
         </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+            aria-label="Undo"
+            title="Undo (Ctrl+Z)"
+            onClick={onUndo}
+            disabled={!canUndo}
+          >
+            <Undo2 className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+            aria-label="Redo"
+            title="Redo (Ctrl+Shift+Z)"
+            onClick={onRedo}
+            disabled={!canRedo}
+          >
+            <Redo2 className="h-4 w-4" />
+          </Button>
+        </div>
         <Button variant="secondary" size="sm" onClick={onAutoLayout}>
           <Sparkles className="h-4 w-4" />
           AI Auto Layout

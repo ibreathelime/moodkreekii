@@ -52,9 +52,9 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
   };
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col border-r-4 border-foreground bg-card">
-      <div className="border-b-4 border-foreground bg-primary px-4 py-3">
-        <h2 className="font-display text-xs font-black tracking-[0.14em] text-foreground uppercase">
+    <aside className="flex w-64 shrink-0 flex-col border-r border-foreground bg-card">
+      <div className="border-b border-foreground bg-primary px-4 py-3">
+        <h2 className="font-display text-xs font-semibold tracking-normal text-foreground">
           Asset library
         </h2>
       </div>
@@ -88,7 +88,7 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`border-4 border-foreground px-2 py-1.5 font-display text-[10px] leading-tight font-black uppercase transition ${
+            className={`border border-foreground px-2 py-1.5 font-display text-[10px] leading-tight font-semibold transition ${
               tab === key ? "nb-shadow-sm bg-secondary" : "bg-card hover:bg-muted"
             }`}
           >
@@ -118,13 +118,13 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
                     e.dataTransfer.effectAllowed = "copy";
                   }}
                   onDoubleClick={() => onAdd(asset)}
-                  className="aspect-square w-full cursor-grab border-4 border-foreground object-cover active:cursor-grabbing"
+                  className="aspect-square w-full cursor-grab border border-foreground object-cover active:cursor-grabbing"
                 />
                 <button
                   type="button"
                   aria-label={`Remove ${asset.name}`}
                   onClick={() => onRemove(asset.id)}
-                  className="absolute top-1 right-1 border-2 border-foreground bg-card p-1 opacity-0 transition group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
+                  className="absolute top-1 right-1 border border-foreground bg-card p-1 opacity-0 transition group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -134,13 +134,13 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
         )}
       </div>
 
-      <div className="border-t-4 border-foreground p-3">
+      <div className="border-t border-foreground p-3">
         <div className="mb-2 flex items-center justify-between">
-          <h3 className="font-display text-[11px] font-black tracking-[0.14em] uppercase">
+          <h3 className="font-display text-[11px] font-semibold tracking-normal">
             Pinterest
           </h3>
           {account && (
-            <span className="flex items-center gap-1 border-2 border-foreground bg-secondary px-1.5 py-0.5 text-[10px] font-black">
+            <span className="flex items-center gap-1 border border-foreground bg-secondary px-1.5 py-0.5 text-[10px] font-semibold">
               <Check className="h-3 w-3" />
               {account.username}
             </span>
@@ -173,7 +173,7 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
                       src={board.cover}
                       alt=""
                       crossOrigin="anonymous"
-                      className="aspect-square w-full border-4 border-foreground object-cover transition group-hover:opacity-85"
+                      className="aspect-square w-full border border-foreground object-cover transition group-hover:opacity-85"
                     />
                     {importingId === board.id && (
                       <span className="absolute inset-0 grid place-items-center bg-background/70">

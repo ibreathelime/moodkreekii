@@ -37,13 +37,13 @@ function LandingPage() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background px-6 py-16 text-center font-sans text-foreground">
-      <span className="nb-shadow mb-8 grid h-14 w-14 place-items-center border-4 border-foreground bg-primary text-foreground">
+      <span className="nb-shadow mb-8 grid h-14 w-14 place-items-center border border-foreground bg-primary text-foreground">
         <Layers className="h-6 w-6" />
       </span>
-      <p className="nb-label nb-shadow-sm mb-6 border-4 border-foreground bg-secondary px-3 py-1 text-[11px] font-black">
+      <p className="nb-label nb-shadow-sm mb-6 border border-foreground bg-secondary px-3 py-1 text-[11px] font-semibold">
         Moodcreek
       </p>
-      <h1 className="max-w-3xl font-display text-4xl leading-[1.05] font-black tracking-tight uppercase sm:text-6xl">
+      <h1 className="max-w-3xl font-display text-4xl leading-[1.05] font-semibold tracking-tight sm:text-6xl">
         Moodboards that stay exactly where you left them.
       </h1>
       <p className="mt-6 max-w-xl text-sm leading-relaxed font-medium">

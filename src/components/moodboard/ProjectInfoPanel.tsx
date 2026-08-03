@@ -10,9 +10,9 @@ type Props = {
 
 export function ProjectInfoPanel({ info, onChange }: Props) {
   return (
-    <aside className="flex w-72 shrink-0 flex-col border-l-4 border-foreground bg-card">
-      <div className="border-b-4 border-foreground bg-secondary px-4 py-3">
-        <h2 className="font-display text-xs font-black tracking-[0.14em] text-foreground uppercase">
+    <aside className="flex w-72 shrink-0 flex-col border-l border-foreground bg-card">
+      <div className="border-b border-foreground bg-secondary px-4 py-3">
+        <h2 className="font-display text-xs font-semibold tracking-normal text-foreground">
           Project info
         </h2>
       </div>

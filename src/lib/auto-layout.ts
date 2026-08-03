@@ -93,3 +93,36 @@ export function autoLayout(
     y: Math.max(0, it.y + offsetY),
   }));
 }
+
+/**
+ * Arranges items into a clean, evenly spaced grid (e.g. 3 x 4).
+ * Extra items spill into additional rows of the same size.
+ */
+export function gridLayout(
+  items: CanvasItem[],
+  cols: number,
+  rows: number,
+  canvasWidth: number,
+  canvasHeight: number,
+): CanvasItem[] {
+  if (!items.length) return items;
+
+  const PAD = 32;
+  const GAP = 16;
+  const usedRows = Math.max(rows, Math.ceil(items.length / cols));
+  const cellW = (canvasWidth - PAD * 2 - GAP * (cols - 1)) / cols;
+  const cellH = (canvasHeight - PAD * 2 - GAP * (rows - 1)) / rows;
+
+  return items.map((item, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    return {
+      ...item,
+      x: Math.round(PAD + col * (cellW + GAP)),
+      y: Math.round(PAD + row * (cellH + GAP)),
+      width: Math.round(cellW),
+      height: Math.round(cellH),
+      z: i + 1,
+    };
+  }).slice(0, cols * usedRows);
+}

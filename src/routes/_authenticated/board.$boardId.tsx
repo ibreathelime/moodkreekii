@@ -8,7 +8,7 @@ import { ProjectInfoPanel } from "@/components/moodboard/ProjectInfoPanel";
 import { TopBar } from "@/components/moodboard/TopBar";
 import { supabase } from "@/integrations/supabase/client";
 import { useHistory } from "@/hooks/useHistory";
-import { autoLayout } from "@/lib/auto-layout";
+import { autoLayout, gridLayout } from "@/lib/auto-layout";
 import {
   DEFAULT_INFO,
   IMAGE_BUCKET,
@@ -277,6 +277,19 @@ function BoardPage() {
     toast.success("Canvas arranged into a collage");
   };
 
+  const handleGridLayout = (cols: number, rows: number) => {
+    const node = canvasRef.current;
+    if (!node || !items.length) {
+      toast.error("Add some images to the canvas first");
+      return;
+    }
+    setSelectedId(null);
+    historyRef.current.commit();
+    setItems(gridLayout(items, cols, rows, node.clientWidth, node.clientHeight));
+    toast.success(`Arranged in a ${cols} × ${rows} grid`);
+  };
+
+
   const handleExport = async () => {
 
     const node = canvasRef.current;
@@ -315,6 +328,8 @@ function BoardPage() {
         onSave={handleSave}
         onExport={handleExport}
         onAutoLayout={handleAutoLayout}
+        onGridLayout={handleGridLayout}
+
         onUndo={history.undo}
         onRedo={history.redo}
         canUndo={history.canUndo}

@@ -1,6 +1,31 @@
-import { ArrowLeft, Download, Layers, Redo2, Save, Sparkles, Undo2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Download,
+  LayoutGrid,
+  Layers,
+  Redo2,
+  Save,
+  Sparkles,
+  Undo2,
+} from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const GRID_PRESETS = [
+  { cols: 2, rows: 2 },
+  { cols: 2, rows: 4 },
+  { cols: 3, rows: 3 },
+  { cols: 3, rows: 4 },
+  { cols: 4, rows: 2 },
+  { cols: 4, rows: 3 },
+  { cols: 4, rows: 4 },
+] as const;
 
 type Props = {
   boardName: string;
@@ -9,6 +34,7 @@ type Props = {
   onSave: () => void;
   onExport: () => void;
   onAutoLayout: () => void;
+  onGridLayout: (cols: number, rows: number) => void;
   onUndo: () => void;
   onRedo: () => void;
   canUndo: boolean;
@@ -17,6 +43,7 @@ type Props = {
   saving?: boolean;
 };
 
+
 export function TopBar({
   boardName,
   userName,
@@ -24,6 +51,8 @@ export function TopBar({
   onSave,
   onExport,
   onAutoLayout,
+  onGridLayout,
+
   onUndo,
   onRedo,
   canUndo,
@@ -85,10 +114,29 @@ export function TopBar({
             <Redo2 className="h-4 w-4" />
           </Button>
         </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm">
+              <LayoutGrid className="h-4 w-4" />
+              Grid
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-[9rem]">
+            {GRID_PRESETS.map((p) => (
+              <DropdownMenuItem
+                key={`${p.cols}x${p.rows}`}
+                onSelect={() => onGridLayout(p.cols, p.rows)}
+              >
+                {p.cols} × {p.rows}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
         <Button variant="secondary" size="sm" onClick={onAutoLayout}>
           <Sparkles className="h-4 w-4" />
           AI Auto Layout
         </Button>
+
         <Button variant="outline" size="sm" onClick={onSave} disabled={saving}>
 
           <Save className="h-4 w-4" />

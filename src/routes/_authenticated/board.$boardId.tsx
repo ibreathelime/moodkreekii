@@ -94,6 +94,10 @@ function BoardPage() {
     setSelectedId(null);
   }, []);
   const history = useHistory(items, applyItems);
+  const historyRef = useRef(history);
+  historyRef.current = history;
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
 
   useEffect(() => {
     let cancelled = false;
@@ -132,7 +136,7 @@ function BoardPage() {
       setAssets(hydrated.assets);
       setItems(hydrated.items);
       setInfo(hydrated.info);
-      history.reset();
+      historyRef.current.reset();
       setLoading(false);
     })();
     return () => {
@@ -189,11 +193,12 @@ function BoardPage() {
   const handleSelect = useCallback(
     (id: string | null) => {
       setSelectedId(id);
-      if (id) {
-        const top = nextZ();
-        historyRef.current.commit();
-        setItems((prev) => prev.map((i) => (i.id === id && i.z < top - 1 ? { ...i, z: top } : i)));
-      }
+      if (!id) return;
+      const top = nextZ();
+      const target = itemsRef.current.find((i) => i.id === id);
+      if (!target || target.z >= top - 1) return;
+      historyRef.current.commit();
+      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, z: top } : i)));
     },
     [nextZ],
   );
@@ -267,7 +272,7 @@ function BoardPage() {
       return;
     }
     setSelectedId(null);
-    history.commit();
+    historyRef.current.commit();
     setItems(autoLayout(items, node.clientWidth, node.clientHeight));
     toast.success("Canvas arranged into a collage");
   };

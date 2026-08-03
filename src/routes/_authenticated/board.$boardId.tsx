@@ -8,7 +8,7 @@ import { ProjectInfoPanel } from "@/components/moodboard/ProjectInfoPanel";
 import { TopBar } from "@/components/moodboard/TopBar";
 import { supabase } from "@/integrations/supabase/client";
 import { useHistory } from "@/hooks/useHistory";
-import { autoLayout } from "@/lib/auto-layout";
+import { autoLayout, gridLayout } from "@/lib/auto-layout";
 import {
   DEFAULT_INFO,
   IMAGE_BUCKET,

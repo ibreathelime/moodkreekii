@@ -284,7 +284,7 @@ function BoardPage() {
 
   if (loading) {
     return (
-      <div className="nb-label grid h-screen place-items-center bg-background text-xs font-black">
+      <div className="nb-label grid h-screen place-items-center bg-background text-xs font-semibold">
         Loading board…
       </div>
     );

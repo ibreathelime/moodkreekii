@@ -80,17 +80,17 @@ function AuthPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-6 py-12 font-sans text-foreground">
-      <div className="nb-shadow-lg w-full max-w-md border-4 border-foreground bg-card p-6 sm:p-8">
+      <div className="nb-shadow-lg w-full max-w-md border border-foreground bg-card p-6 sm:p-8">
         <Link to="/" className="mb-8 flex items-center gap-3">
-          <span className="nb-shadow-sm grid h-10 w-10 place-items-center border-4 border-foreground bg-primary text-foreground">
+          <span className="nb-shadow-sm grid h-10 w-10 place-items-center border border-foreground bg-primary text-foreground">
             <Layers className="h-4 w-4" />
           </span>
-          <span className="font-display text-sm font-black tracking-[0.1em] uppercase">
+          <span className="font-display text-sm font-semibold tracking-normal">
             Moodcreek
           </span>
         </Link>
 
-        <h1 className="font-display text-3xl leading-tight font-black uppercase">
+        <h1 className="font-display text-3xl leading-tight font-semibold">
           {mode === "signup" ? "Create your account" : "Welcome back"}
         </h1>
         <p className="mt-3 text-sm font-medium">
@@ -100,8 +100,8 @@ function AuthPage() {
         </p>
 
         {checkEmail ? (
-          <div className="nb-shadow-sm mt-8 border-4 border-foreground bg-secondary p-5 text-sm leading-relaxed font-medium">
-            We sent a confirmation link to <span className="font-black">{email}</span>. Click it,
+          <div className="nb-shadow-sm mt-8 border border-foreground bg-secondary p-5 text-sm leading-relaxed font-medium">
+            We sent a confirmation link to <span className="font-semibold">{email}</span>. Click it,
             then come back and sign in.
           </div>
         ) : (
@@ -139,7 +139,7 @@ function AuthPage() {
           {mode === "signup" ? "Already have an account?" : "New here?"}{" "}
           <button
             type="button"
-            className="font-black text-foreground underline decoration-4 underline-offset-4"
+            className="font-semibold text-foreground underline decoration-2 underline-offset-4"
             onClick={() => {
               setCheckEmail(false);
               setMode(mode === "signup" ? "signin" : "signup");

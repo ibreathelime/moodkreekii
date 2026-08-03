@@ -122,11 +122,11 @@ export function CanvasWorkspace({
           onDropAsset(assetId, e.clientX - rect.left, e.clientY - rect.top);
         }}
         style={{ backgroundColor: "#ffffff", borderColor: "#000000" }}
-        className="relative mx-auto h-[1400px] w-full max-w-[1200px] overflow-hidden border-4 shadow-[8px_8px_0_0_#000000]"
+        className="relative mx-auto h-[1400px] w-full max-w-[1200px] overflow-hidden border shadow-[8px_8px_0_0_#000000]"
 
       >
         {items.length === 0 && (
-          <p className="nb-label pointer-events-none absolute inset-x-0 top-1/2 text-center text-xs font-black text-muted-foreground">
+          <p className="nb-label pointer-events-none absolute inset-x-0 top-1/2 text-center text-xs font-semibold text-muted-foreground">
             Drag images from the library onto the board
           </p>
         )}
@@ -157,7 +157,7 @@ export function CanvasWorkspace({
                 });
               }}
               className={`group cursor-move select-none ${
-                selected ? "outline outline-4 outline-foreground" : ""
+                selected ? "outline outline-2 outline-foreground" : ""
               }`}
             >
               <img
@@ -176,7 +176,7 @@ export function CanvasWorkspace({
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={() => onRemove(item.id)}
                     data-html2canvas-ignore
-                    className="absolute -top-4 -right-4 border-4 border-foreground bg-card p-1 hover:bg-destructive hover:text-destructive-foreground"
+                    className="absolute -top-4 -right-4 border border-foreground bg-card p-1 hover:bg-destructive hover:text-destructive-foreground"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -198,7 +198,7 @@ export function CanvasWorkspace({
                           origH: item.height,
                         });
                       }}
-                      className={`absolute h-3.5 w-3.5 border-4 border-foreground bg-primary ${c.cls}`}
+                      className={`absolute h-3.5 w-3.5 border border-foreground bg-primary ${c.cls}`}
                     />
                   ))}
                 </>

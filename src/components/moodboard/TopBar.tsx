@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, Layers, Save, Sparkles } from "lucide-react";
+import { ArrowLeft, Download, Layers, Redo2, Save, Sparkles, Undo2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 
@@ -9,6 +9,10 @@ type Props = {
   onSave: () => void;
   onExport: () => void;
   onAutoLayout: () => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
   exporting: boolean;
   saving?: boolean;
 };
@@ -20,6 +24,10 @@ export function TopBar({
   onSave,
   onExport,
   onAutoLayout,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
   exporting,
   saving = false,
 }: Props) {
@@ -53,6 +61,30 @@ export function TopBar({
             Boards
           </Link>
         </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+            aria-label="Undo"
+            title="Undo (Ctrl+Z)"
+            onClick={onUndo}
+            disabled={!canUndo}
+          >
+            <Undo2 className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+            aria-label="Redo"
+            title="Redo (Ctrl+Shift+Z)"
+            onClick={onRedo}
+            disabled={!canRedo}
+          >
+            <Redo2 className="h-4 w-4" />
+          </Button>
+        </div>
         <Button variant="secondary" size="sm" onClick={onAutoLayout}>
           <Sparkles className="h-4 w-4" />
           AI Auto Layout

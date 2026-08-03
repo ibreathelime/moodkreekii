@@ -277,6 +277,19 @@ function BoardPage() {
     toast.success("Canvas arranged into a collage");
   };
 
+  const handleGridLayout = (cols: number, rows: number) => {
+    const node = canvasRef.current;
+    if (!node || !items.length) {
+      toast.error("Add some images to the canvas first");
+      return;
+    }
+    setSelectedId(null);
+    historyRef.current.commit();
+    setItems(gridLayout(items, cols, rows, node.clientWidth, node.clientHeight));
+    toast.success(`Arranged in a ${cols} × ${rows} grid`);
+  };
+
+
   const handleExport = async () => {
 
     const node = canvasRef.current;

@@ -328,6 +328,8 @@ function BoardPage() {
         onSave={handleSave}
         onExport={handleExport}
         onAutoLayout={handleAutoLayout}
+        onGridLayout={handleGridLayout}
+
         onUndo={history.undo}
         onRedo={history.redo}
         canUndo={history.canUndo}

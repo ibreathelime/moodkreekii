@@ -114,10 +114,29 @@ export function TopBar({
             <Redo2 className="h-4 w-4" />
           </Button>
         </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm">
+              <LayoutGrid className="h-4 w-4" />
+              Grid
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-[9rem]">
+            {GRID_PRESETS.map((p) => (
+              <DropdownMenuItem
+                key={`${p.cols}x${p.rows}`}
+                onSelect={() => onGridLayout(p.cols, p.rows)}
+              >
+                {p.cols} × {p.rows}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
         <Button variant="secondary" size="sm" onClick={onAutoLayout}>
           <Sparkles className="h-4 w-4" />
           AI Auto Layout
         </Button>
+
         <Button variant="outline" size="sm" onClick={onSave} disabled={saving}>
 
           <Save className="h-4 w-4" />

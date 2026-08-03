@@ -1,6 +1,31 @@
-import { ArrowLeft, Download, Layers, Redo2, Save, Sparkles, Undo2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Download,
+  LayoutGrid,
+  Layers,
+  Redo2,
+  Save,
+  Sparkles,
+  Undo2,
+} from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const GRID_PRESETS = [
+  { cols: 2, rows: 2 },
+  { cols: 2, rows: 4 },
+  { cols: 3, rows: 3 },
+  { cols: 3, rows: 4 },
+  { cols: 4, rows: 2 },
+  { cols: 4, rows: 3 },
+  { cols: 4, rows: 4 },
+] as const;
 
 type Props = {
   boardName: string;
@@ -9,6 +34,7 @@ type Props = {
   onSave: () => void;
   onExport: () => void;
   onAutoLayout: () => void;
+  onGridLayout: (cols: number, rows: number) => void;
   onUndo: () => void;
   onRedo: () => void;
   canUndo: boolean;
@@ -16,6 +42,7 @@ type Props = {
   exporting: boolean;
   saving?: boolean;
 };
+
 
 export function TopBar({
   boardName,

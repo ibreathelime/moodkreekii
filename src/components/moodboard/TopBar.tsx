@@ -5,7 +5,6 @@ import {
   Layers,
   Redo2,
   Save,
-  Sparkles,
   Undo2,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -14,18 +13,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-const GRID_PRESETS = [
-  { cols: 2, rows: 2 },
-  { cols: 2, rows: 4 },
-  { cols: 3, rows: 3 },
-  { cols: 3, rows: 4 },
-  { cols: 4, rows: 2 },
-  { cols: 4, rows: 3 },
-  { cols: 4, rows: 4 },
-] as const;
+import { LAYOUT_STRUCTURES, type LayoutStructure } from "@/lib/board-presets";
 
 type Props = {
   boardName: string;
@@ -33,8 +25,7 @@ type Props = {
   userRole: string;
   onSave: () => void;
   onExport: () => void;
-  onAutoLayout: () => void;
-  onGridLayout: (cols: number, rows: number) => void;
+  onLayout: (structure: LayoutStructure) => void;
   onUndo: () => void;
   onRedo: () => void;
   canUndo: boolean;
@@ -50,9 +41,7 @@ export function TopBar({
   userRole,
   onSave,
   onExport,
-  onAutoLayout,
-  onGridLayout,
-
+  onLayout,
   onUndo,
   onRedo,
   canUndo,

@@ -169,5 +169,10 @@ export async function hydrateBoard(row: MoodboardRow) {
     userName: row.user_name,
     userRole: row.user_role,
   };
-  return { assets, items, info };
+  const settings: BoardSettings = {
+    ...DEFAULT_SETTINGS,
+    ...((row.settings && typeof row.settings === "object" ? row.settings : {}) as Partial<BoardSettings>),
+  };
+  return { assets, items, info, settings };
 }
+

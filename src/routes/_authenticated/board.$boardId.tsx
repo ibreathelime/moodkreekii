@@ -65,6 +65,8 @@ html, body { background-color: #ffffff !important; }
 async function captureCanvas(node: HTMLElement, scale: number) {
   // html2canvas cannot parse oklch() colors, so neutralise them with sRGB
   // fallbacks for the duration of the capture.
+  const prevTransform = node.style.transform;
+  node.style.transform = "none";
   const patch = document.createElement("style");
   patch.textContent = EXPORT_PATCH;
   document.head.appendChild(patch);
@@ -79,6 +81,7 @@ async function captureCanvas(node: HTMLElement, scale: number) {
     });
   } finally {
     patch.remove();
+    node.style.transform = prevTransform;
   }
 }
 

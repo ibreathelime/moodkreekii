@@ -8,7 +8,14 @@ import { ProjectInfoPanel } from "@/components/moodboard/ProjectInfoPanel";
 import { TopBar } from "@/components/moodboard/TopBar";
 import { supabase } from "@/integrations/supabase/client";
 import { useHistory } from "@/hooks/useHistory";
-import { autoLayout, gridLayout } from "@/lib/auto-layout";
+import { applyLayout } from "@/lib/auto-layout";
+import {
+  DEFAULT_SETTINGS,
+  contentArea,
+  sizeById,
+  type BoardSettings,
+  type LayoutStructure,
+} from "@/lib/board-presets";
 import {
   DEFAULT_INFO,
   IMAGE_BUCKET,
@@ -82,12 +89,14 @@ function BoardPage() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [items, setItems] = useState<CanvasItem[]>([]);
   const [info, setInfo] = useState<ProjectInfo>(DEFAULT_INFO);
+  const [settings, setSettings] = useState<BoardSettings>(DEFAULT_SETTINGS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(boardId !== "new");
   const [userId, setUserId] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
+  const size = sizeById(settings.sizeId);
 
   const applyItems = useCallback((next: CanvasItem[]) => {
     setItems(next);
@@ -110,6 +119,7 @@ function BoardPage() {
       if (boardId === "new") {
         setAssets([]);
         setItems([]);
+        setSettings(DEFAULT_SETTINGS);
         setInfo({
           ...DEFAULT_INFO,
           userName: (user?.user_metadata?.full_name as string) || user?.email?.split("@")[0] || "",
@@ -136,6 +146,7 @@ function BoardPage() {
       setAssets(hydrated.assets);
       setItems(hydrated.items);
       setInfo(hydrated.info);
+      setSettings(hydrated.settings);
       historyRef.current.reset();
       setLoading(false);
     })();
@@ -237,6 +248,7 @@ function BoardPage() {
         user_role: info.userRole,
         items: serializeItems(items),
         assets: serializeAssets(assets),
+        settings,
         ...(thumbnailPath ? { thumbnail_url: thumbnailPath } : {}),
       };
 
@@ -265,30 +277,18 @@ function BoardPage() {
     }
   };
 
-  const handleAutoLayout = () => {
-    const node = canvasRef.current;
-    if (!node || !items.length) {
+  const handleLayout = (structure: LayoutStructure) => {
+    if (!items.length) {
       toast.error("Add some images to the canvas first");
       return;
     }
     setSelectedId(null);
     historyRef.current.commit();
-    setItems(autoLayout(items, node.clientWidth, node.clientHeight));
-    toast.success("Canvas arranged into a collage");
+    setItems(
+      applyLayout(structure, items, contentArea(size.width, size.height, settings.infoPlacement)),
+    );
+    toast.success("Board rearranged");
   };
-
-  const handleGridLayout = (cols: number, rows: number) => {
-    const node = canvasRef.current;
-    if (!node || !items.length) {
-      toast.error("Add some images to the canvas first");
-      return;
-    }
-    setSelectedId(null);
-    historyRef.current.commit();
-    setItems(gridLayout(items, cols, rows, node.clientWidth, node.clientHeight));
-    toast.success(`Arranged in a ${cols} × ${rows} grid`);
-  };
-
 
   const handleExport = async () => {
 
@@ -327,8 +327,7 @@ function BoardPage() {
         userRole={info.userRole}
         onSave={handleSave}
         onExport={handleExport}
-        onAutoLayout={handleAutoLayout}
-        onGridLayout={handleGridLayout}
+        onLayout={handleLayout}
 
         onUndo={history.undo}
         onRedo={history.redo}
@@ -374,10 +373,20 @@ function BoardPage() {
             const asset = assets.find((a) => a.id === assetId);
             if (asset) placeAsset(asset, x, y);
           }}
+          width={size.width}
+          height={size.height}
+          info={info}
+          settings={settings}
+          onSettingsChange={(patch) => setSettings((p) => ({ ...p, ...patch }))}
         />
 
         <div className="hidden lg:flex">
-          <ProjectInfoPanel info={info} onChange={(patch) => setInfo((p) => ({ ...p, ...patch }))} />
+          <ProjectInfoPanel
+            info={info}
+            onChange={(patch) => setInfo((p) => ({ ...p, ...patch }))}
+            settings={settings}
+            onSettingsChange={(patch) => setSettings((p) => ({ ...p, ...patch }))}
+          />
         </div>
       </div>
     </div>

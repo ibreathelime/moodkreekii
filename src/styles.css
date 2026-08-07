@@ -61,79 +61,83 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* Gumroad-inspired system: soft off-white canvas, flat pink/lavender accents,
-   crisp 1px black borders, small 4px radius, subtle offset shadows. */
+/* Warm Sand: soft neutral paper background, clay/taupe accents,
+   hairline borders, generous radii and diffused elevation. */
 :root {
-  --radius: 0.25rem;
-  --background: oklch(0.963 0.004 106);
-  --foreground: oklch(0.16 0 0);
+  --radius: 0.75rem;
+  --background: oklch(0.975 0.006 80);
+  --foreground: oklch(0.24 0.014 62);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.16 0 0);
+  --card-foreground: oklch(0.24 0.014 62);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.16 0 0);
-  --primary: oklch(0.79 0.18 336);
-  --primary-foreground: oklch(0.16 0 0);
-  --secondary: oklch(0.75 0.115 268);
-  --secondary-foreground: oklch(0.16 0 0);
-  --muted: oklch(0.965 0.003 106);
-  --muted-foreground: oklch(0.5 0.008 100);
-  --accent: oklch(0.93 0.05 336);
-  --accent-foreground: oklch(0.16 0 0);
-  --destructive: oklch(0.6 0.21 25);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.16 0 0);
-  --input: oklch(0.16 0 0);
-  --ring: oklch(0.79 0.18 336);
-  --canvas: oklch(0.945 0.003 106);
-  --chart-1: oklch(0.79 0.18 336);
-  --chart-2: oklch(0.75 0.115 268);
-  --chart-3: oklch(0.72 0.14 175);
-  --chart-4: oklch(0.16 0 0);
-  --chart-5: oklch(0.85 0.15 95);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.16 0 0);
-  --sidebar-primary: oklch(0.79 0.18 336);
-  --sidebar-primary-foreground: oklch(0.16 0 0);
-  --sidebar-accent: oklch(0.93 0.05 336);
-  --sidebar-accent-foreground: oklch(0.16 0 0);
-  --sidebar-border: oklch(0.16 0 0);
-  --sidebar-ring: oklch(0.79 0.18 336);
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --popover-foreground: oklch(0.24 0.014 62);
+  --primary: oklch(0.53 0.038 62);
+  --primary-foreground: oklch(0.985 0.005 80);
+  --secondary: oklch(0.94 0.014 78);
+  --secondary-foreground: oklch(0.32 0.02 62);
+  --muted: oklch(0.955 0.008 80);
+  --muted-foreground: oklch(0.55 0.016 68);
+  --accent: oklch(0.82 0.043 78);
+  --accent-foreground: oklch(0.26 0.018 62);
+  --destructive: oklch(0.58 0.16 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.905 0.012 80);
+  --input: oklch(0.905 0.012 80);
+  --ring: oklch(0.66 0.045 70);
+  --canvas: oklch(0.945 0.01 80);
+  --chart-1: oklch(0.53 0.038 62);
+  --chart-2: oklch(0.72 0.05 78);
+  --chart-3: oklch(0.62 0.07 40);
+  --chart-4: oklch(0.44 0.03 70);
+  --chart-5: oklch(0.82 0.043 78);
+  --sidebar: oklch(0.988 0.005 80);
+  --sidebar-foreground: oklch(0.24 0.014 62);
+  --sidebar-primary: oklch(0.53 0.038 62);
+  --sidebar-primary-foreground: oklch(0.985 0.005 80);
+  --sidebar-accent: oklch(0.955 0.008 80);
+  --sidebar-accent-foreground: oklch(0.26 0.018 62);
+  --sidebar-border: oklch(0.905 0.012 80);
+  --sidebar-ring: oklch(0.66 0.045 70);
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Syne", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
 }
 
-/* Subtle offset shadows */
+/* Soft, diffused elevation */
 @utility nb-shadow-sm {
-  box-shadow: 1px 1px 0 0 var(--color-foreground);
+  box-shadow: 0 1px 2px oklch(0.24 0.014 62 / 0.06);
 }
 @utility nb-shadow {
-  box-shadow: 2px 2px 0 0 var(--color-foreground);
+  box-shadow:
+    0 1px 2px oklch(0.24 0.014 62 / 0.05),
+    0 4px 12px -6px oklch(0.24 0.014 62 / 0.12);
 }
 @utility nb-shadow-lg {
-  box-shadow: 4px 4px 0 0 var(--color-foreground);
+  box-shadow:
+    0 2px 6px oklch(0.24 0.014 62 / 0.05),
+    0 18px 40px -20px oklch(0.24 0.014 62 / 0.24);
 }
 
-/* Pressable feel: shadow collapses on click */
 @utility nb-press {
   transition:
-    transform 80ms ease,
-    box-shadow 80ms ease,
-    background-color 120ms ease;
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
   &:active:not(:disabled) {
-    transform: translate(1px, 1px);
-    box-shadow: 0 0 0 0 var(--color-foreground);
+    transform: scale(0.975);
   }
 }
 
 @utility nb-panel {
-  border: 1px solid var(--color-foreground);
+  border: 1px solid var(--color-border);
   background-color: var(--color-card);
+  border-radius: var(--radius);
 }
 
 @utility nb-label {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: 0;
+  letter-spacing: 0.01em;
 }
 
 @layer base {
@@ -153,6 +157,7 @@
   h3 {
     font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
   }
 }
+

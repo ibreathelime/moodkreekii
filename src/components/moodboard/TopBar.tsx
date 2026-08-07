@@ -5,7 +5,6 @@ import {
   Layers,
   Redo2,
   Save,
-  Sparkles,
   Undo2,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -14,18 +13,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-const GRID_PRESETS = [
-  { cols: 2, rows: 2 },
-  { cols: 2, rows: 4 },
-  { cols: 3, rows: 3 },
-  { cols: 3, rows: 4 },
-  { cols: 4, rows: 2 },
-  { cols: 4, rows: 3 },
-  { cols: 4, rows: 4 },
-] as const;
+import { LAYOUT_STRUCTURES, type LayoutStructure } from "@/lib/board-presets";
 
 type Props = {
   boardName: string;
@@ -33,8 +25,7 @@ type Props = {
   userRole: string;
   onSave: () => void;
   onExport: () => void;
-  onAutoLayout: () => void;
-  onGridLayout: (cols: number, rows: number) => void;
+  onLayout: (structure: LayoutStructure) => void;
   onUndo: () => void;
   onRedo: () => void;
   canUndo: boolean;
@@ -50,9 +41,7 @@ export function TopBar({
   userRole,
   onSave,
   onExport,
-  onAutoLayout,
-  onGridLayout,
-
+  onLayout,
   onUndo,
   onRedo,
   canUndo,
@@ -61,12 +50,12 @@ export function TopBar({
   saving = false,
 }: Props) {
   return (
-    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-foreground bg-card px-4 py-3 sm:flex sm:justify-between">
+    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border bg-card px-4 py-3 sm:flex sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
         <Link
           to="/dashboard"
           aria-label="Back to dashboard"
-          className="nb-shadow-sm nb-press grid h-9 w-9 shrink-0 place-items-center border border-foreground bg-primary text-foreground hover:bg-secondary"
+          className="nb-shadow-sm nb-press grid h-9 w-9 shrink-0 place-items-center border border-border bg-primary text-foreground hover:bg-secondary"
         >
           <span className="relative grid place-items-center">
             <Layers className="h-4 w-4" />
@@ -116,26 +105,37 @@ export function TopBar({
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
+            <Button variant="secondary" size="sm">
               <LayoutGrid className="h-4 w-4" />
-              Grid
+              Layout
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-[9rem]">
-            {GRID_PRESETS.map((p) => (
-              <DropdownMenuItem
-                key={`${p.cols}x${p.rows}`}
-                onSelect={() => onGridLayout(p.cols, p.rows)}
-              >
-                {p.cols} × {p.rows}
+          <DropdownMenuContent align="end" className="min-w-[15rem]">
+            <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
+              Composition
+            </DropdownMenuLabel>
+            {LAYOUT_STRUCTURES.filter((l) => !l.id.startsWith("grid-")).map((l) => (
+              <DropdownMenuItem key={l.id} onSelect={() => onLayout(l.id)}>
+                <span className="flex flex-col">
+                  <span>{l.label}</span>
+                  {l.hint && (
+                    <span className="text-[10px] text-muted-foreground">{l.hint}</span>
+                  )}
+                </span>
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
+              Grids
+            </DropdownMenuLabel>
+            {LAYOUT_STRUCTURES.filter((l) => l.id.startsWith("grid-")).map((l) => (
+              <DropdownMenuItem key={l.id} onSelect={() => onLayout(l.id)}>
+                {l.label}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button variant="secondary" size="sm" onClick={onAutoLayout}>
-          <Sparkles className="h-4 w-4" />
-          AI Auto Layout
-        </Button>
+
 
         <Button variant="outline" size="sm" onClick={onSave} disabled={saving}>
 

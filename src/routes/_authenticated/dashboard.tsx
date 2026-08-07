@@ -75,9 +75,9 @@ function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
-      <header className="flex items-center justify-between border-b border-foreground bg-card px-4 py-3 sm:px-8">
+      <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3 sm:px-8">
         <div className="flex items-center gap-3">
-          <span className="nb-shadow-sm grid h-9 w-9 place-items-center border border-foreground bg-primary text-foreground">
+          <span className="nb-shadow-sm grid h-9 w-9 place-items-center border border-border bg-primary text-foreground">
             <Layers className="h-4 w-4" />
           </span>
           <span className="font-display text-sm font-semibold tracking-normal">
@@ -106,7 +106,7 @@ function DashboardPage() {
           <Link
             to="/board/$boardId"
             params={{ boardId: "new" }}
-            className="nb-shadow nb-press flex min-h-[240px] flex-col items-center justify-center gap-3 border border-foreground bg-primary text-foreground hover:bg-secondary"
+            className="nb-shadow nb-press flex min-h-[240px] flex-col items-center justify-center gap-3 border border-border bg-primary text-foreground hover:bg-secondary"
           >
             <Plus className="h-10 w-10" strokeWidth={3} />
             <span className="font-display text-sm font-semibold tracking-normal">
@@ -118,16 +118,16 @@ function DashboardPage() {
             ? Array.from({ length: 2 }).map((_, i) => (
                 <div
                   key={i}
-                  className="nb-shadow min-h-[240px] animate-pulse border border-foreground bg-muted"
+                  className="nb-shadow min-h-[240px] animate-pulse border border-border bg-muted"
                 />
               ))
             : boards.map((board) => (
                 <div
                   key={board.id}
-                  className="nb-shadow group relative border border-foreground bg-card"
+                  className="nb-shadow group relative border border-border bg-card"
                 >
                   <Link to="/board/$boardId" params={{ boardId: board.id }} className="block">
-                    <div className="aspect-[4/3] w-full overflow-hidden border-b border-foreground bg-muted">
+                    <div className="aspect-[4/3] w-full overflow-hidden border-b border-border bg-muted">
                       {board.thumbnail_url && thumbs[board.thumbnail_url] ? (
                         <img
                           src={thumbs[board.thumbnail_url]}
@@ -145,7 +145,7 @@ function DashboardPage() {
                       <h2 className="truncate font-display text-base font-semibold">
                         {board.name}
                       </h2>
-                      <span className="nb-label inline-block border border-foreground bg-secondary px-2 py-0.5 text-[10px] font-semibold">
+                      <span className="nb-label inline-block border border-border bg-secondary px-2 py-0.5 text-[10px] font-semibold">
                         {board.user_role || "No role set"}
                       </span>
                       <p className="line-clamp-2 pt-1 text-sm leading-relaxed font-medium">
@@ -157,7 +157,7 @@ function DashboardPage() {
                     type="button"
                     aria-label={`Delete ${board.name}`}
                     onClick={() => handleDelete(board.id)}
-                    className="absolute top-2 right-2 border border-foreground bg-card p-1.5 opacity-0 transition group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
+                    className="absolute top-2 right-2 border border-border bg-card p-1.5 opacity-0 transition group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

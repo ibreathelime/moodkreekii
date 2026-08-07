@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Grid3x3, Maximize, Minus, Plus, Trash2 } from "lucide-react";
-import type { CanvasItem } from "@/lib/moodboard";
-import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@/lib/canvas";
+import type { CanvasItem, ProjectInfo } from "@/lib/moodboard";
+import type { BoardSettings } from "@/lib/board-presets";
+import { BoardInfoBlock } from "./BoardInfoBlock";
 
 type Props = {
   items: CanvasItem[];
@@ -13,10 +14,16 @@ type Props = {
   /** called once, right before the first mutation of a drag/resize gesture */
   onBeforeChange: () => void;
   onDropAsset: (assetId: string, x: number, y: number) => void;
+  width: number;
+  height: number;
+  info: ProjectInfo;
+  settings: BoardSettings;
+  onSettingsChange: (patch: Partial<BoardSettings>) => void;
 };
 
 type Drag =
   | { mode: "move"; id: string; startX: number; startY: number; origX: number; origY: number }
+  | { mode: "info"; startX: number; startY: number; origX: number; origY: number }
   | {
       mode: "resize";
       id: string;
@@ -51,6 +58,11 @@ export function CanvasWorkspace({
   onRemove,
   onBeforeChange,
   onDropAsset,
+  width,
+  height,
+  info,
+  settings,
+  onSettingsChange,
 }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -65,17 +77,16 @@ export function CanvasWorkspace({
   const dirtyRef = useRef(false);
   const beforeRef = useRef(onBeforeChange);
   beforeRef.current = onBeforeChange;
+  const settingsRef = useRef(onSettingsChange);
+  settingsRef.current = onSettingsChange;
 
   const fitToScreen = useCallback(() => {
     const el = viewportRef.current;
     if (!el) return;
-    const pad = 48;
-    const next = Math.min(
-      (el.clientWidth - pad) / CANVAS_WIDTH,
-      (el.clientHeight - pad) / CANVAS_HEIGHT,
-    );
+    const pad = 96;
+    const next = Math.min((el.clientWidth - pad) / width, (el.clientHeight - pad) / height);
     setZoom(clamp(next, MIN_ZOOM, MAX_ZOOM));
-  }, []);
+  }, [width, height]);
 
   useLayoutEffect(() => {
     fitToScreen();
@@ -112,6 +123,14 @@ export function CanvasWorkspace({
         beforeRef.current();
       }
       const fix = (v: number) => (snapRef.current ? Math.round(v / GRID) * GRID : Math.round(v));
+
+      if (d.mode === "info") {
+        settingsRef.current({
+          infoX: Math.max(0, fix(d.origX + dx)),
+          infoY: Math.max(0, fix(d.origY + dy)),
+        });
+        return;
+      }
 
       if (d.mode === "move") {
         onUpdate(d.id, { x: Math.max(0, fix(d.origX + dx)), y: Math.max(0, fix(d.origY + dy)) });
@@ -169,11 +188,8 @@ export function CanvasWorkspace({
   }, [drag, handleMove]);
 
   return (
-    <div ref={viewportRef} className="relative min-w-0 flex-1 overflow-auto bg-canvas p-6">
-      <div
-        className="mx-auto"
-        style={{ width: CANVAS_WIDTH * zoom, height: CANVAS_HEIGHT * zoom }}
-      >
+    <div ref={viewportRef} className="relative min-w-0 flex-1 overflow-auto bg-canvas p-8">
+      <div className="mx-auto" style={{ width: width * zoom, height: height * zoom }}>
         <div
           ref={canvasRef}
           data-export-surface
@@ -193,13 +209,12 @@ export function CanvasWorkspace({
           }}
           style={{
             backgroundColor: "#ffffff",
-            borderColor: "#000000",
-            width: CANVAS_WIDTH,
-            height: CANVAS_HEIGHT,
+            width,
+            height,
             transform: `scale(${zoom})`,
             transformOrigin: "0 0",
           }}
-          className="relative overflow-hidden rounded-md border shadow-[2px_2px_0_0_#000000]"
+          className="relative overflow-hidden rounded-xl nb-shadow-lg"
         >
           {snap && (
             <div
@@ -208,7 +223,7 @@ export function CanvasWorkspace({
               style={{
                 backgroundSize: `${GRID}px ${GRID}px`,
                 backgroundImage:
-                  "linear-gradient(to right, rgba(0,0,0,.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,.08) 1px, transparent 1px)",
+                  "linear-gradient(to right, rgba(0,0,0,.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,.06) 1px, transparent 1px)",
               }}
             />
           )}
@@ -245,7 +260,7 @@ export function CanvasWorkspace({
                   });
                 }}
                 className={`group cursor-move select-none ${
-                  selected ? "rounded-[2px] outline outline-2 outline-primary" : ""
+                  selected ? "rounded-[3px] outline outline-2 outline-primary" : ""
                 }`}
               >
                 <img
@@ -264,7 +279,7 @@ export function CanvasWorkspace({
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={() => onRemove(item.id)}
                       data-html2canvas-ignore
-                      className="absolute -top-3 -right-3 rounded-full border border-foreground bg-card p-1 hover:bg-destructive hover:text-destructive-foreground"
+                      className="absolute -top-3 -right-3 rounded-full border border-border bg-card p-1 nb-shadow hover:bg-destructive hover:text-destructive-foreground"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -286,7 +301,7 @@ export function CanvasWorkspace({
                             origH: item.height,
                           });
                         }}
-                        className={`absolute h-2.5 w-2.5 rounded-full border border-foreground bg-primary ${c.cls}`}
+                        className={`absolute h-2.5 w-2.5 rounded-full border border-primary bg-card ${c.cls}`}
                       />
                     ))}
                   </>
@@ -294,15 +309,37 @@ export function CanvasWorkspace({
               </div>
             );
           })}
+
+          <BoardInfoBlock
+            info={info}
+            settings={settings}
+            width={width}
+            height={height}
+            onPointerDown={
+              settings.infoPlacement === "free"
+                ? (e) => {
+                    e.stopPropagation();
+                    onSelect(null);
+                    setDrag({
+                      mode: "info",
+                      startX: e.clientX,
+                      startY: e.clientY,
+                      origX: settings.infoX,
+                      origY: settings.infoY,
+                    });
+                  }
+                : undefined
+            }
+          />
         </div>
       </div>
 
-      <div className="pointer-events-auto sticky bottom-0 left-0 z-20 mt-4 flex w-fit items-center gap-1 rounded-md border border-foreground bg-card px-2 py-1.5 shadow-[2px_2px_0_0_#000000]">
+      <div className="pointer-events-auto sticky bottom-0 left-0 z-20 mt-4 flex w-fit items-center gap-1 rounded-full border border-border bg-card/90 px-2 py-1.5 nb-shadow backdrop-blur">
         <button
           type="button"
           aria-label="Zoom out"
           onClick={() => setZoom((z) => clamp(z / 1.2, MIN_ZOOM, MAX_ZOOM))}
-          className="grid h-7 w-7 place-items-center rounded-sm hover:bg-secondary"
+          className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>
@@ -313,7 +350,7 @@ export function CanvasWorkspace({
           type="button"
           aria-label="Zoom in"
           onClick={() => setZoom((z) => clamp(z * 1.2, MIN_ZOOM, MAX_ZOOM))}
-          className="grid h-7 w-7 place-items-center rounded-sm hover:bg-secondary"
+          className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
@@ -322,7 +359,7 @@ export function CanvasWorkspace({
           aria-label="Fit to screen"
           title="Fit to screen"
           onClick={fitToScreen}
-          className="grid h-7 w-7 place-items-center rounded-sm hover:bg-secondary"
+          className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted"
         >
           <Maximize className="h-3.5 w-3.5" />
         </button>
@@ -332,8 +369,8 @@ export function CanvasWorkspace({
           title="Snap to grid"
           aria-pressed={snap}
           onClick={() => setSnap((s) => !s)}
-          className={`grid h-7 w-7 place-items-center rounded-sm hover:bg-secondary ${
-            snap ? "bg-primary text-primary-foreground" : ""
+          className={`grid h-7 w-7 place-items-center rounded-full hover:bg-muted ${
+            snap ? "bg-primary text-primary-foreground hover:bg-primary/90" : ""
           }`}
         >
           <Grid3x3 className="h-3.5 w-3.5" />

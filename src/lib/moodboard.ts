@@ -1,6 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
+import { DEFAULT_SETTINGS, type BoardSettings } from "@/lib/board-presets";
 
 export const IMAGE_BUCKET = "moodboard-images";
+
 const SIGNED_URL_TTL = 60 * 60 * 24 * 7; // 7 days
 
 export type Asset = {
@@ -46,9 +48,11 @@ export type MoodboardRow = {
   thumbnail_url: string | null;
   items: unknown;
   assets: unknown;
+  settings?: unknown;
   created_at: string;
   updated_at: string;
 };
+
 
 export const DEFAULT_INFO: ProjectInfo = {
   name: "Untitled Moodboard",
@@ -165,5 +169,10 @@ export async function hydrateBoard(row: MoodboardRow) {
     userName: row.user_name,
     userRole: row.user_role,
   };
-  return { assets, items, info };
+  const settings: BoardSettings = {
+    ...DEFAULT_SETTINGS,
+    ...((row.settings && typeof row.settings === "object" ? row.settings : {}) as Partial<BoardSettings>),
+  };
+  return { assets, items, info, settings };
 }
+

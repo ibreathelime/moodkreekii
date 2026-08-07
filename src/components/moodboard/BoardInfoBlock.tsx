@@ -13,7 +13,7 @@ type Props = {
   width: number;
   height: number;
   selected?: boolean;
-  onPointerDown?: (e: React.PointerEvent) => void;
+  onPointerDown?: ((e: React.PointerEvent) => void) | undefined;
 };
 
 function frame(settings: BoardSettings, width: number, height: number): React.CSSProperties {

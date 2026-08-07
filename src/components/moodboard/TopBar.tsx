@@ -105,26 +105,37 @@ export function TopBar({
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
+            <Button variant="secondary" size="sm">
               <LayoutGrid className="h-4 w-4" />
-              Grid
+              Layout
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-[9rem]">
-            {GRID_PRESETS.map((p) => (
-              <DropdownMenuItem
-                key={`${p.cols}x${p.rows}`}
-                onSelect={() => onGridLayout(p.cols, p.rows)}
-              >
-                {p.cols} × {p.rows}
+          <DropdownMenuContent align="end" className="min-w-[15rem]">
+            <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
+              Composition
+            </DropdownMenuLabel>
+            {LAYOUT_STRUCTURES.filter((l) => !l.id.startsWith("grid-")).map((l) => (
+              <DropdownMenuItem key={l.id} onSelect={() => onLayout(l.id)}>
+                <span className="flex flex-col">
+                  <span>{l.label}</span>
+                  {l.hint && (
+                    <span className="text-[10px] text-muted-foreground">{l.hint}</span>
+                  )}
+                </span>
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
+              Grids
+            </DropdownMenuLabel>
+            {LAYOUT_STRUCTURES.filter((l) => l.id.startsWith("grid-")).map((l) => (
+              <DropdownMenuItem key={l.id} onSelect={() => onLayout(l.id)}>
+                {l.label}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button variant="secondary" size="sm" onClick={onAutoLayout}>
-          <Sparkles className="h-4 w-4" />
-          AI Auto Layout
-        </Button>
+
 
         <Button variant="outline" size="sm" onClick={onSave} disabled={saving}>
 

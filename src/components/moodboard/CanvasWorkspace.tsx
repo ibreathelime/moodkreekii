@@ -264,7 +264,7 @@ export function CanvasWorkspace({
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={() => onRemove(item.id)}
                       data-html2canvas-ignore
-                      className="absolute -top-3 -right-3 rounded-full border border-foreground bg-card p-1 hover:bg-destructive hover:text-destructive-foreground"
+                      className="absolute -top-3 -right-3 rounded-full border border-border bg-card p-1 hover:bg-destructive hover:text-destructive-foreground"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -286,7 +286,7 @@ export function CanvasWorkspace({
                             origH: item.height,
                           });
                         }}
-                        className={`absolute h-2.5 w-2.5 rounded-full border border-foreground bg-primary ${c.cls}`}
+                        className={`absolute h-2.5 w-2.5 rounded-full border border-border bg-primary ${c.cls}`}
                       />
                     ))}
                   </>
@@ -297,7 +297,7 @@ export function CanvasWorkspace({
         </div>
       </div>
 
-      <div className="pointer-events-auto sticky bottom-0 left-0 z-20 mt-4 flex w-fit items-center gap-1 rounded-md border border-foreground bg-card px-2 py-1.5 shadow-[2px_2px_0_0_#000000]">
+      <div className="pointer-events-auto sticky bottom-0 left-0 z-20 mt-4 flex w-fit items-center gap-1 rounded-md border border-border bg-card px-2 py-1.5 shadow-[2px_2px_0_0_#000000]">
         <button
           type="button"
           aria-label="Zoom out"

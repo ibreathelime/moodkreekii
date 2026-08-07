@@ -61,12 +61,12 @@ export function TopBar({
   saving = false,
 }: Props) {
   return (
-    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-foreground bg-card px-4 py-3 sm:flex sm:justify-between">
+    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border bg-card px-4 py-3 sm:flex sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
         <Link
           to="/dashboard"
           aria-label="Back to dashboard"
-          className="nb-shadow-sm nb-press grid h-9 w-9 shrink-0 place-items-center border border-foreground bg-primary text-foreground hover:bg-secondary"
+          className="nb-shadow-sm nb-press grid h-9 w-9 shrink-0 place-items-center border border-border bg-primary text-foreground hover:bg-secondary"
         >
           <span className="relative grid place-items-center">
             <Layers className="h-4 w-4" />

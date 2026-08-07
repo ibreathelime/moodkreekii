@@ -48,9 +48,11 @@ export type MoodboardRow = {
   thumbnail_url: string | null;
   items: unknown;
   assets: unknown;
+  settings?: unknown;
   created_at: string;
   updated_at: string;
 };
+
 
 export const DEFAULT_INFO: ProjectInfo = {
   name: "Untitled Moodboard",

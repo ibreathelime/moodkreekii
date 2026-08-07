@@ -1,6 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
+import { DEFAULT_SETTINGS, type BoardSettings } from "@/lib/board-presets";
 
 export const IMAGE_BUCKET = "moodboard-images";
+
 const SIGNED_URL_TTL = 60 * 60 * 24 * 7; // 7 days
 
 export type Asset = {

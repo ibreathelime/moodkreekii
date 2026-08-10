@@ -7,12 +7,16 @@ import {
   type BoardSettings,
 } from "@/lib/board-presets";
 
+export type BoardNote = { index: number; note: string; category: string };
+
 type Props = {
   info: ProjectInfo;
   settings: BoardSettings;
   width: number;
   height: number;
   selected?: boolean;
+  /** numbered notes rendered as a legend when notesDisplay === "legend" */
+  notes?: BoardNote[];
   onPointerDown?: ((e: React.PointerEvent) => void) | undefined;
 };
 

@@ -249,6 +249,29 @@ export function ProjectInfoPanel({
           </div>
 
           <div className="space-y-2">
+            <Label>Image notes</Label>
+            <div className="grid gap-2">
+              {NOTES_DISPLAYS.map((n) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => onSettingsChange({ notesDisplay: n.id })}
+                  className={`nb-press rounded-md border p-2 text-left text-[11px] ${
+                    settings.notesDisplay === n.id
+                      ? "border-primary bg-secondary"
+                      : "border-border bg-card hover:bg-muted"
+                  }`}
+                >
+                  <span className="font-medium">{n.label}</span>
+                  <span className="block text-[10px] text-muted-foreground">{n.hint}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+
+
+          <div className="space-y-2">
             <Label>Preview</Label>
             <div
               className="rounded-md border border-border bg-card p-3"

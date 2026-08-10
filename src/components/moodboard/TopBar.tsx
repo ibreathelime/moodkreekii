@@ -79,6 +79,7 @@ export function TopBar({
             Boards
           </Link>
         </Button>
+        <ThemeToggle className="h-8 w-8" />
         <div className="flex items-center gap-1">
           <Button
             variant="outline"

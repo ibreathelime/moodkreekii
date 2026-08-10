@@ -236,6 +236,10 @@ export function CanvasWorkspace({
 
           {items.map((item) => {
             const selected = item.id === selectedId;
+            const note = item.note?.trim() ?? "";
+            const noteIndex = noteOrder.get(item.id);
+
+            const selected = item.id === selectedId;
             return (
               <div
                 key={item.id}

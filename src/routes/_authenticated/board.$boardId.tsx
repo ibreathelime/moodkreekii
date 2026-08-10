@@ -60,7 +60,9 @@ const EXPORT_PATCH = `*, *::before, *::after {
   box-shadow: none !important;
 }
 html, body { background-color: #ffffff !important; }
-[data-export-surface] { background-color: #ffffff !important; }`;
+[data-export-surface] { background-color: #ffffff !important; }
+[data-note] { color: #2b2118 !important; background-color: rgba(255,255,255,0.92) !important; }
+[data-note] * { color: inherit !important; background-color: transparent !important; }`;
 
 async function captureCanvas(node: HTMLElement, scale: number) {
   // html2canvas cannot parse oklch() colors, so neutralise them with sRGB

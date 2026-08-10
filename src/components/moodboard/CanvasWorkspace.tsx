@@ -382,6 +382,15 @@ export function CanvasWorkspace({
             settings={settings}
             width={width}
             height={height}
+            notes={
+              legend
+                ? noted.map((i, idx) => ({
+                    index: idx + 1,
+                    note: (i.note ?? "").trim(),
+                    category: i.noteCategory ?? "",
+                  }))
+                : []
+            }
             onPointerDown={
               settings.infoPlacement === "free"
                 ? (e) => {

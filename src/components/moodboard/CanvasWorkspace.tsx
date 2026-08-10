@@ -187,6 +187,14 @@ export function CanvasWorkspace({
     };
   }, [drag, handleMove]);
 
+  const noted = items
+    .filter((i) => (i.note ?? "").trim())
+    .slice()
+    .sort((a, b) => a.y - b.y || a.x - b.x);
+  const noteOrder = new Map(noted.map((i, idx) => [i.id, idx + 1] as const));
+  const legend = settings.notesDisplay === "legend";
+  const captions = settings.notesDisplay === "caption";
+
   return (
     <div ref={viewportRef} className="relative min-w-0 flex-1 overflow-auto bg-canvas p-8">
       <div className="mx-auto" style={{ width: width * zoom, height: height * zoom }}>

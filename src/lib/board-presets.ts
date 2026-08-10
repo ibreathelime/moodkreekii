@@ -74,12 +74,36 @@ export const LAYOUT_STRUCTURES: { id: LayoutStructure; label: string; hint: stri
   { id: "grid-4x4", label: "Grid 4 × 4", hint: "" },
 ];
 
+/** How per-image "why I added this" notes appear on the board. */
+export type NotesDisplay = "off" | "caption" | "legend";
+
+export const NOTES_DISPLAYS: { id: NotesDisplay; label: string; hint: string }[] = [
+  { id: "off", label: "Hidden", hint: "Notes stay in the editor only" },
+  { id: "caption", label: "Captions", hint: "Small label on each image" },
+  { id: "legend", label: "Numbered legend", hint: "Badges + list in the info block" },
+];
+
+export const NOTE_CATEGORIES = [
+  "Photography",
+  "Theme",
+  "Art direction",
+  "Lighting",
+  "Colour",
+  "Outfit / styling",
+  "Set & location",
+  "Texture",
+  "Typography",
+  "Creative direction",
+  "Reference",
+] as const;
+
 export type BoardSettings = {
   sizeId: string;
   fontId: string;
   infoPlacement: InfoPlacement;
   infoX: number;
   infoY: number;
+  notesDisplay: NotesDisplay;
 };
 
 export const DEFAULT_SETTINGS: BoardSettings = {
@@ -88,6 +112,7 @@ export const DEFAULT_SETTINGS: BoardSettings = {
   infoPlacement: "bottom",
   infoX: 64,
   infoY: 64,
+  notesDisplay: "caption",
 };
 
 export const INFO_BAND = 170;

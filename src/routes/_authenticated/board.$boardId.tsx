@@ -389,6 +389,8 @@ function BoardPage() {
             onChange={(patch) => setInfo((p) => ({ ...p, ...patch }))}
             settings={settings}
             onSettingsChange={(patch) => setSettings((p) => ({ ...p, ...patch }))}
+            selectedItem={items.find((i) => i.id === selectedId) ?? null}
+            onItemChange={handleUpdate}
           />
         </div>
       </div>

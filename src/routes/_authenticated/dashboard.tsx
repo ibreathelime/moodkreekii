@@ -4,6 +4,7 @@ import { Layers, LogOut, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { signPaths, type MoodboardRow } from "@/lib/moodboard";
 

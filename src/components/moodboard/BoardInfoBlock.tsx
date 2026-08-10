@@ -41,6 +41,7 @@ export function BoardInfoBlock({
   width,
   height,
   selected,
+  notes = [],
   onPointerDown,
 }: Props) {
   if (settings.infoPlacement === "none") return null;

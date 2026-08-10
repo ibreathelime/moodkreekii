@@ -27,6 +27,10 @@ export type CanvasItem = {
   width: number;
   height: number;
   z: number;
+  /** why this image is on the board */
+  note?: string;
+  /** e.g. Lighting, Outfit, Creative direction */
+  noteCategory?: string;
 };
 
 export type ProjectInfo = {
@@ -138,7 +142,7 @@ export function serializeAssets(assets: Asset[]): SerializedAsset[] {
 }
 
 export function serializeItems(items: CanvasItem[]): SerializedItem[] {
-  return items.map(({ id, assetId, path, name, x, y, width, height, z, src }) => ({
+  return items.map(({ id, assetId, path, name, x, y, width, height, z, src, note, noteCategory }) => ({
     id,
     assetId,
     path,
@@ -148,6 +152,8 @@ export function serializeItems(items: CanvasItem[]): SerializedItem[] {
     width,
     height,
     z,
+    note: note ?? "",
+    noteCategory: noteCategory ?? "",
     ...remoteSrc(path, src),
   }));
 }

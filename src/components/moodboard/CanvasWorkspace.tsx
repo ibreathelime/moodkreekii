@@ -187,6 +187,14 @@ export function CanvasWorkspace({
     };
   }, [drag, handleMove]);
 
+  const noted = items
+    .filter((i) => (i.note ?? "").trim())
+    .slice()
+    .sort((a, b) => a.y - b.y || a.x - b.x);
+  const noteOrder = new Map(noted.map((i, idx) => [i.id, idx + 1] as const));
+  const legend = settings.notesDisplay === "legend";
+  const captions = settings.notesDisplay === "caption";
+
   return (
     <div ref={viewportRef} className="relative min-w-0 flex-1 overflow-auto bg-canvas p-8">
       <div className="mx-auto" style={{ width: width * zoom, height: height * zoom }}>
@@ -236,6 +244,8 @@ export function CanvasWorkspace({
 
           {items.map((item) => {
             const selected = item.id === selectedId;
+            const note = item.note?.trim() ?? "";
+            const noteIndex = noteOrder.get(item.id);
             return (
               <div
                 key={item.id}
@@ -270,6 +280,63 @@ export function CanvasWorkspace({
                   draggable={false}
                   className="pointer-events-none h-full w-full object-cover"
                 />
+
+                {note && captions && (
+                  <div
+                    data-note
+                    style={{
+                      position: "absolute",
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      padding: "6px 8px",
+                      backgroundColor: "rgba(255,255,255,0.92)",
+                      color: "#2b2118",
+                      fontSize: 10,
+                      lineHeight: 1.35,
+                    }}
+                  >
+                    {item.noteCategory && (
+                      <span
+                        style={{
+                          textTransform: "uppercase",
+                          letterSpacing: "0.12em",
+                          fontSize: 8,
+                          color: "#a2957f",
+                          marginRight: 6,
+                        }}
+                      >
+                        {item.noteCategory}
+                      </span>
+                    )}
+                    <span>{note}</span>
+                  </div>
+                )}
+
+                {note && legend && noteIndex && (
+                  <span
+                    data-note
+                    style={{
+                      position: "absolute",
+                      top: 6,
+                      left: 6,
+                      width: 20,
+                      height: 20,
+                      borderRadius: 999,
+                      backgroundColor: "rgba(255,255,255,0.94)",
+                      color: "#2b2118",
+                      fontSize: 10,
+                      fontWeight: 600,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {noteIndex}
+                  </span>
+                )}
+
+
 
                 {selected && (
                   <>
@@ -315,6 +382,15 @@ export function CanvasWorkspace({
             settings={settings}
             width={width}
             height={height}
+            notes={
+              legend
+                ? noted.map((i, idx) => ({
+                    index: idx + 1,
+                    note: (i.note ?? "").trim(),
+                    category: i.noteCategory ?? "",
+                  }))
+                : []
+            }
             onPointerDown={
               settings.infoPlacement === "free"
                 ? (e) => {

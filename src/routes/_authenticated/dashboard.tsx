@@ -4,6 +4,7 @@ import { Layers, LogOut, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { signPaths, type MoodboardRow } from "@/lib/moodboard";
 
@@ -84,10 +85,13 @@ function DashboardPage() {
             Moodcreek
           </span>
         </div>
-        <Button variant="outline" size="sm" onClick={handleSignOut}>
-          <LogOut className="h-4 w-4" />
-          Sign out
-        </Button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Button variant="outline" size="sm" onClick={handleSignOut}>
+            <LogOut className="h-4 w-4" />
+            Sign out
+          </Button>
+        </div>
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8">

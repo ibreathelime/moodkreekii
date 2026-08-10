@@ -12,9 +12,8 @@ import { useSession } from "@/hooks/useSession";
 type Mode = "signin" | "signup";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { mode: Mode | undefined } => ({
-    mode: search.mode === "signin" ? "signin" : search.mode === "signup" ? "signup" : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { mode?: Mode } =>
+    search.mode === "signin" || search.mode === "signup" ? { mode: search.mode } : {},
   head: () => ({
     meta: [
       { title: "Sign in — Moodcreek" },

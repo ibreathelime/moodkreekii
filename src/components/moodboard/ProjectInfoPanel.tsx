@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,11 +10,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { ProjectInfo } from "@/lib/moodboard";
+import type { CanvasItem, ProjectInfo } from "@/lib/moodboard";
 import {
   BOARD_FONTS,
   BOARD_SIZES,
   INFO_PLACEMENTS,
+  NOTES_DISPLAYS,
+  NOTE_CATEGORIES,
   fontById,
   sizeById,
   type BoardSettings,
@@ -25,6 +28,8 @@ type Props = {
   onChange: (patch: Partial<ProjectInfo>) => void;
   settings: BoardSettings;
   onSettingsChange: (patch: Partial<BoardSettings>) => void;
+  selectedItem: CanvasItem | null;
+  onItemChange: (id: string, patch: Partial<CanvasItem>) => void;
 };
 
 function PlacementGlyph({ placement }: { placement: InfoPlacement }) {
@@ -40,21 +45,95 @@ function PlacementGlyph({ placement }: { placement: InfoPlacement }) {
   );
 }
 
-export function ProjectInfoPanel({ info, onChange, settings, onSettingsChange }: Props) {
+export function ProjectInfoPanel({
+  info,
+  onChange,
+  settings,
+  onSettingsChange,
+  selectedItem,
+  onItemChange,
+}: Props) {
   const size = sizeById(settings.sizeId);
   const font = fontById(settings.fontId);
+  const [tab, setTab] = useState("info");
+
+  useEffect(() => {
+    if (selectedItem) setTab("note");
+  }, [selectedItem?.id]);
 
   return (
     <aside className="flex w-80 shrink-0 flex-col border-l border-border bg-card">
-      <Tabs defaultValue="info" className="flex min-h-0 flex-1 flex-col gap-0">
-        <TabsList className="grid w-full shrink-0 grid-cols-2 rounded-none border-b border-border bg-secondary p-0">
+      <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-0">
+        <TabsList className="grid w-full shrink-0 grid-cols-3 rounded-none border-b border-border bg-secondary p-0">
           <TabsTrigger value="info" className="rounded-none text-xs">
-            Project info
+            Project
+          </TabsTrigger>
+          <TabsTrigger value="note" className="rounded-none text-xs">
+            Why
           </TabsTrigger>
           <TabsTrigger value="template" className="rounded-none text-xs">
             Template
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="note" className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+          {!selectedItem ? (
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Select an image on the board to write why it's there — photography, theme, art
+              direction, lighting, outfit, and so on.
+            </p>
+          ) : (
+            <>
+              <div className="flex items-center gap-3">
+                <img
+                  src={selectedItem.src}
+                  alt={selectedItem.name}
+                  className="h-14 w-14 shrink-0 rounded-md border border-border object-cover"
+                />
+                <p className="min-w-0 truncate text-xs font-medium">{selectedItem.name}</p>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Category</Label>
+                <Select
+                  value={selectedItem.noteCategory || "none"}
+                  onValueChange={(v) =>
+                    onItemChange(selectedItem.id, { noteCategory: v === "none" ? "" : v })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Pick a category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No category</SelectItem>
+                    {NOTE_CATEGORIES.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {c}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="mb-note">Why I added this</Label>
+                <Textarea
+                  id="mb-note"
+                  rows={6}
+                  placeholder="Soft window light, warm shadows — this is the mood for the opening frames."
+                  value={selectedItem.note ?? ""}
+                  onChange={(e) => onItemChange(selectedItem.id, { note: e.target.value })}
+                />
+              </div>
+
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                Notes are saved with the board. Choose how they appear in the Template tab —
+                hidden, as captions, or as a numbered legend.
+              </p>
+            </>
+          )}
+        </TabsContent>
+
 
         <TabsContent value="info" className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
           <div className="space-y-2">
@@ -168,6 +247,29 @@ export function ProjectInfoPanel({ info, onChange, settings, onSettingsChange }:
               </p>
             )}
           </div>
+
+          <div className="space-y-2">
+            <Label>Image notes</Label>
+            <div className="grid gap-2">
+              {NOTES_DISPLAYS.map((n) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => onSettingsChange({ notesDisplay: n.id })}
+                  className={`nb-press rounded-md border p-2 text-left text-[11px] ${
+                    settings.notesDisplay === n.id
+                      ? "border-primary bg-secondary"
+                      : "border-border bg-card hover:bg-muted"
+                  }`}
+                >
+                  <span className="font-medium">{n.label}</span>
+                  <span className="block text-[10px] text-muted-foreground">{n.hint}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+
 
           <div className="space-y-2">
             <Label>Preview</Label>

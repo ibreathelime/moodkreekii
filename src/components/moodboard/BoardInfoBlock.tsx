@@ -7,12 +7,16 @@ import {
   type BoardSettings,
 } from "@/lib/board-presets";
 
+export type BoardNote = { index: number; note: string; category: string };
+
 type Props = {
   info: ProjectInfo;
   settings: BoardSettings;
   width: number;
   height: number;
   selected?: boolean;
+  /** numbered notes rendered as a legend when notesDisplay === "legend" */
+  notes?: BoardNote[];
   onPointerDown?: ((e: React.PointerEvent) => void) | undefined;
 };
 
@@ -37,6 +41,7 @@ export function BoardInfoBlock({
   width,
   height,
   selected,
+  notes = [],
   onPointerDown,
 }: Props) {
   if (settings.infoPlacement === "none") return null;
@@ -101,6 +106,64 @@ export function BoardInfoBlock({
           </p>
         )}
       </div>
+
+      {notes.length > 0 && (
+        <div
+          data-note
+          style={{
+            display: "grid",
+            gridTemplateColumns: band ? "repeat(2, minmax(0, 1fr))" : "1fr",
+            gap: band ? "6px 24px" : 8,
+            flex: band ? 1 : undefined,
+            minWidth: 0,
+            maxHeight: band ? 118 : undefined,
+            overflow: "hidden",
+            fontSize: 10.5,
+            lineHeight: 1.45,
+            color: "#6b5d4d",
+          }}
+        >
+          {notes.map((n) => (
+            <div key={n.index} style={{ display: "flex", gap: 8, minWidth: 0 }}>
+              <span
+                style={{
+                  flexShrink: 0,
+                  width: 16,
+                  height: 16,
+                  borderRadius: 999,
+                  border: "1px solid #d8cfc1",
+                  color: "#2b2118",
+                  fontSize: 9,
+                  fontWeight: 600,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {n.index}
+              </span>
+              <span style={{ minWidth: 0 }}>
+                {n.category && (
+                  <span
+                    style={{
+                      textTransform: "uppercase",
+                      letterSpacing: "0.12em",
+                      fontSize: 8.5,
+                      color: "#a2957f",
+                      marginRight: 6,
+                    }}
+                  >
+                    {n.category}
+                  </span>
+                )}
+                <span style={{ color: "#2b2118" }}>{n.note}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+
 
       <div
         style={{

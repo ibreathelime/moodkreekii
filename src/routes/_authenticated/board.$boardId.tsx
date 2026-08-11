@@ -20,6 +20,7 @@ import {
   DEFAULT_INFO,
   IMAGE_BUCKET,
   hydrateBoard,
+  isSupportedImage,
   serializeAssets,
   serializeItems,
   slugify,
@@ -29,6 +30,10 @@ import {
   type MoodboardRow,
   type ProjectInfo,
 } from "@/lib/moodboard";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Images, PanelRight } from "lucide-react";
+
 
 export const Route = createFileRoute("/_authenticated/board/$boardId")({
   head: () => ({
@@ -188,7 +193,7 @@ function BoardPage() {
 
   const handleUpload = async (files: FileList | null) => {
     if (!files?.length || !userId) return;
-    const images = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    const images = Array.from(files).filter(isSupportedImage);
     if (!images.length) {
       toast.error("Only image files are supported.");
       return;
@@ -201,6 +206,7 @@ function BoardPage() {
       toast.error("Some images could not be uploaded.");
     }
   };
+
 
   const handleUpdate = useCallback((id: string, patch: Partial<CanvasItem>) => {
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));
@@ -324,7 +330,38 @@ function BoardPage() {
     );
   }
 
+  const library = (
+    <AssetLibrary
+      assets={assets}
+      onUpload={handleUpload}
+      onRemove={(id) => {
+        history.commit();
+        setAssets((prev) => prev.filter((a) => a.id !== id));
+        setItems((prev) => prev.filter((i) => i.assetId !== id));
+      }}
+      onAdd={(asset) => placeAsset(asset, size.width / 2, size.height / 2)}
+      onImport={(imported) =>
+        setAssets((prev) => [
+          ...prev,
+          ...imported.filter((a) => !prev.some((p) => p.id === a.id)),
+        ])
+      }
+    />
+  );
+
+  const panel = (
+    <ProjectInfoPanel
+      info={info}
+      onChange={(patch) => setInfo((p) => ({ ...p, ...patch }))}
+      settings={settings}
+      onSettingsChange={(patch) => setSettings((p) => ({ ...p, ...patch }))}
+      selectedItem={items.find((i) => i.id === selectedId) ?? null}
+      onItemChange={handleUpdate}
+    />
+  );
+
   return (
+
     <div className="flex h-screen flex-col overflow-hidden bg-background font-sans text-foreground">
       <TopBar
         boardName={info.name}
@@ -342,26 +379,8 @@ function BoardPage() {
         saving={saving}
       />
 
-      <div className="flex min-h-0 flex-1">
-        <div className="hidden md:flex">
-          <AssetLibrary
-            assets={assets}
-            onUpload={handleUpload}
-            onRemove={(id) => {
-              history.commit();
-              setAssets((prev) => prev.filter((a) => a.id !== id));
-              setItems((prev) => prev.filter((i) => i.assetId !== id));
-            }}
-            onAdd={(asset) => placeAsset(asset, 300, 260)}
-            onImport={(imported) =>
-              setAssets((prev) => [
-                ...prev,
-                ...imported.filter((a) => !prev.some((p) => p.id === a.id)),
-              ])
-            }
-          />
-        </div>
-
+      <div className="relative flex min-h-0 flex-1">
+        <div className="hidden md:flex">{library}</div>
 
         <CanvasWorkspace
           items={items}
@@ -385,17 +404,45 @@ function BoardPage() {
           onSettingsChange={(patch) => setSettings((p) => ({ ...p, ...patch }))}
         />
 
-        <div className="hidden lg:flex">
-          <ProjectInfoPanel
-            info={info}
-            onChange={(patch) => setInfo((p) => ({ ...p, ...patch }))}
-            settings={settings}
-            onSettingsChange={(patch) => setSettings((p) => ({ ...p, ...patch }))}
-            selectedItem={items.find((i) => i.id === selectedId) ?? null}
-            onItemChange={handleUpdate}
-          />
+        <div className="hidden lg:flex">{panel}</div>
+
+        {/* mobile: sidebars live in slide-over sheets */}
+        <div className="pointer-events-none absolute right-3 bottom-4 z-30 flex flex-col gap-2 lg:hidden">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button
+                size="icon"
+                variant="secondary"
+                className="pointer-events-auto h-11 w-11 rounded-full md:hidden"
+                aria-label="Open asset library"
+              >
+                <Images className="h-4 w-4" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[17rem] p-0 sm:max-w-none">
+              <SheetTitle className="sr-only">Asset library</SheetTitle>
+              <div className="flex h-full">{library}</div>
+            </SheetContent>
+          </Sheet>
+
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button
+                size="icon"
+                className="pointer-events-auto h-11 w-11 rounded-full"
+                aria-label="Open project info"
+              >
+                <PanelRight className="h-4 w-4" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[21rem] p-0 sm:max-w-none">
+              <SheetTitle className="sr-only">Project info</SheetTitle>
+              <div className="flex h-full">{panel}</div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
+
     </div>
   );
 }

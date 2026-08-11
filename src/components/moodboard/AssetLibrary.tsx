@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Check, ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { Check, ImagePlus, Loader2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Asset } from "@/lib/moodboard";
 import {
@@ -52,7 +52,7 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
   };
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col border-r border-border bg-card">
+    <aside className="flex w-full max-w-full shrink-0 md:w-64 flex-col border-r border-border bg-card">
       <div className="border-b border-border bg-primary px-4 py-3">
         <h2 className="font-display text-xs font-semibold tracking-normal text-foreground">
           Asset library
@@ -63,7 +63,7 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          accept="image/*,.heic,.heif"
           multiple
           className="hidden"
           onChange={(e) => {
@@ -120,6 +120,14 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
                   onDoubleClick={() => onAdd(asset)}
                   className="aspect-square w-full cursor-grab border border-border object-cover active:cursor-grabbing"
                 />
+                <button
+                  type="button"
+                  aria-label={`Add ${asset.name} to board`}
+                  onClick={() => onAdd(asset)}
+                  className="absolute bottom-1 left-1 rounded-md border border-border bg-card p-1 opacity-0 transition group-hover:opacity-100 hover:bg-secondary md:opacity-0 max-md:opacity-100"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
                 <button
                   type="button"
                   aria-label={`Remove ${asset.name}`}

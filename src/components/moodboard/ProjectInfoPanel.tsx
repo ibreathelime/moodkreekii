@@ -62,7 +62,7 @@ export function ProjectInfoPanel({
   }, [selectedItem?.id]);
 
   return (
-    <aside className="flex w-80 shrink-0 flex-col border-l border-border bg-card">
+    <aside className="flex w-full shrink-0 md:w-80 flex-col border-l border-border bg-card">
       <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-0">
         <TabsList className="grid w-full shrink-0 grid-cols-3 rounded-none border-b border-border bg-secondary p-0">
           <TabsTrigger value="info" className="rounded-none text-xs">

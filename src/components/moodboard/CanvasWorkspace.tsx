@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Grid3x3, Maximize, Minus, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Grid3x3, Maximize, Minus, Plus, Trash2 } from "lucide-react";
 import type { CanvasItem, ProjectInfo } from "@/lib/moodboard";
-import type { BoardSettings } from "@/lib/board-presets";
+import type { BoardSettings, InfoPlacement } from "@/lib/board-presets";
 import { BoardInfoBlock } from "./BoardInfoBlock";
 
 type Props = {
@@ -80,19 +80,43 @@ export function CanvasWorkspace({
   const settingsRef = useRef(onSettingsChange);
   settingsRef.current = onSettingsChange;
 
+  /** remembers the last visible placement so the toggle can restore it */
+  const infoVisible = settings.infoPlacement !== "none";
+  const lastPlacementRef = useRef<InfoPlacement>("bottom");
+  if (infoVisible) lastPlacementRef.current = settings.infoPlacement;
+
+  /** true once the user picks their own zoom — stops auto-fit from fighting them */
+  const manualZoomRef = useRef(false);
+
+
+
+
   const fitToScreen = useCallback(() => {
     const el = viewportRef.current;
     if (!el) return;
-    const pad = 96;
+    const pad = el.clientWidth < 640 ? 32 : 96;
     const next = Math.min((el.clientWidth - pad) / width, (el.clientHeight - pad) / height);
+    manualZoomRef.current = false;
     setZoom(clamp(next, MIN_ZOOM, MAX_ZOOM));
   }, [width, height]);
 
+  const setManualZoom = useCallback((update: (z: number) => number) => {
+    manualZoomRef.current = true;
+    setZoom((z) => clamp(update(z), MIN_ZOOM, MAX_ZOOM));
+  }, []);
+
+  // refit whenever the board dimensions change
   useLayoutEffect(() => {
     fitToScreen();
+  }, [fitToScreen]);
+
+  // refit on viewport resize, but never override a manual zoom level
+  useLayoutEffect(() => {
     const el = viewportRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => fitToScreen());
+    const ro = new ResizeObserver(() => {
+      if (!manualZoomRef.current) fitToScreen();
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, [fitToScreen]);
@@ -105,11 +129,13 @@ export function CanvasWorkspace({
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
+      manualZoomRef.current = true;
       setZoom((z) => clamp(z * Math.exp(-dy * 0.0015), MIN_ZOOM, MAX_ZOOM));
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
+
 
   const handleMove = useCallback(
     (e: PointerEvent) => {
@@ -410,22 +436,27 @@ export function CanvasWorkspace({
         </div>
       </div>
 
-      <div className="pointer-events-auto sticky bottom-0 left-0 z-20 mt-4 flex w-fit items-center gap-1 rounded-full border border-border bg-card/90 px-2 py-1.5 nb-shadow backdrop-blur">
+      <div className="pointer-events-auto sticky bottom-0 left-0 z-20 mt-4 flex w-fit max-w-full flex-wrap items-center gap-1 rounded-full border border-border bg-card/90 px-2 py-1.5 nb-shadow backdrop-blur">
         <button
           type="button"
           aria-label="Zoom out"
-          onClick={() => setZoom((z) => clamp(z / 1.2, MIN_ZOOM, MAX_ZOOM))}
+          onClick={() => setManualZoom((z) => z / 1.2)}
           className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>
-        <span className="w-12 text-center text-xs font-semibold tabular-nums">
+        <button
+          type="button"
+          title="Reset to 100%"
+          onClick={() => setManualZoom(() => 1)}
+          className="w-12 rounded-full text-center text-xs font-semibold tabular-nums hover:bg-muted"
+        >
           {Math.round(zoom * 100)}%
-        </span>
+        </button>
         <button
           type="button"
           aria-label="Zoom in"
-          onClick={() => setZoom((z) => clamp(z * 1.2, MIN_ZOOM, MAX_ZOOM))}
+          onClick={() => setManualZoom((z) => z * 1.2)}
           className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted"
         >
           <Plus className="h-3.5 w-3.5" />
@@ -451,7 +482,24 @@ export function CanvasWorkspace({
         >
           <Grid3x3 className="h-3.5 w-3.5" />
         </button>
+        <button
+          type="button"
+          aria-label="Toggle project info on board"
+          title={infoVisible ? "Hide project info" : "Show project info"}
+          aria-pressed={infoVisible}
+          onClick={() =>
+            onSettingsChange({
+              infoPlacement: infoVisible ? "none" : lastPlacementRef.current,
+            })
+          }
+          className={`grid h-7 w-7 place-items-center rounded-full hover:bg-muted ${
+            infoVisible ? "bg-primary text-primary-foreground hover:bg-primary/90" : ""
+          }`}
+        >
+          {infoVisible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+        </button>
       </div>
+
     </div>
   );
 }

@@ -63,6 +63,11 @@ function LandingPage() {
           </Link>
         </Button>
       </div>
+      <footer className="mt-16 text-xs text-muted-foreground">
+        <Link to="/privacy" className="hover:text-foreground">
+          Privacy Policy
+        </Link>
+      </footer>
     </main>
   );
 }

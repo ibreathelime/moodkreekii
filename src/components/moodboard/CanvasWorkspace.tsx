@@ -80,19 +80,35 @@ export function CanvasWorkspace({
   const settingsRef = useRef(onSettingsChange);
   settingsRef.current = onSettingsChange;
 
+  /** true once the user picks their own zoom — stops auto-fit from fighting them */
+  const manualZoomRef = useRef(false);
+
   const fitToScreen = useCallback(() => {
     const el = viewportRef.current;
     if (!el) return;
-    const pad = 96;
+    const pad = el.clientWidth < 640 ? 32 : 96;
     const next = Math.min((el.clientWidth - pad) / width, (el.clientHeight - pad) / height);
+    manualZoomRef.current = false;
     setZoom(clamp(next, MIN_ZOOM, MAX_ZOOM));
   }, [width, height]);
 
+  const setManualZoom = useCallback((update: (z: number) => number) => {
+    manualZoomRef.current = true;
+    setZoom((z) => clamp(update(z), MIN_ZOOM, MAX_ZOOM));
+  }, []);
+
+  // refit whenever the board dimensions change
   useLayoutEffect(() => {
     fitToScreen();
+  }, [fitToScreen]);
+
+  // refit on viewport resize, but never override a manual zoom level
+  useLayoutEffect(() => {
     const el = viewportRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => fitToScreen());
+    const ro = new ResizeObserver(() => {
+      if (!manualZoomRef.current) fitToScreen();
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, [fitToScreen]);
@@ -105,11 +121,13 @@ export function CanvasWorkspace({
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
+      manualZoomRef.current = true;
       setZoom((z) => clamp(z * Math.exp(-dy * 0.0015), MIN_ZOOM, MAX_ZOOM));
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
+
 
   const handleMove = useCallback(
     (e: PointerEvent) => {

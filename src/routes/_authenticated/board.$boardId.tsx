@@ -188,7 +188,7 @@ function BoardPage() {
 
   const handleUpload = async (files: FileList | null) => {
     if (!files?.length || !userId) return;
-    const images = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    const images = Array.from(files).filter(isSupportedImage);
     if (!images.length) {
       toast.error("Only image files are supported.");
       return;
@@ -201,6 +201,7 @@ function BoardPage() {
       toast.error("Some images could not be uploaded.");
     }
   };
+
 
   const handleUpdate = useCallback((id: string, patch: Partial<CanvasItem>) => {
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));

@@ -86,6 +86,9 @@ export function CanvasWorkspace({
   if (infoVisible) lastPlacementRef.current = settings.infoPlacement;
 
   /** true once the user picks their own zoom — stops auto-fit from fighting them */
+  const manualZoomRef = useRef(false);
+
+
 
 
   const fitToScreen = useCallback(() => {

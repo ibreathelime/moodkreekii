@@ -330,7 +330,38 @@ function BoardPage() {
     );
   }
 
+  const library = (
+    <AssetLibrary
+      assets={assets}
+      onUpload={handleUpload}
+      onRemove={(id) => {
+        history.commit();
+        setAssets((prev) => prev.filter((a) => a.id !== id));
+        setItems((prev) => prev.filter((i) => i.assetId !== id));
+      }}
+      onAdd={(asset) => placeAsset(asset, size.width / 2, size.height / 2)}
+      onImport={(imported) =>
+        setAssets((prev) => [
+          ...prev,
+          ...imported.filter((a) => !prev.some((p) => p.id === a.id)),
+        ])
+      }
+    />
+  );
+
+  const panel = (
+    <ProjectInfoPanel
+      info={info}
+      onChange={(patch) => setInfo((p) => ({ ...p, ...patch }))}
+      settings={settings}
+      onSettingsChange={(patch) => setSettings((p) => ({ ...p, ...patch }))}
+      selectedItem={items.find((i) => i.id === selectedId) ?? null}
+      onItemChange={handleUpdate}
+    />
+  );
+
   return (
+
     <div className="flex h-screen flex-col overflow-hidden bg-background font-sans text-foreground">
       <TopBar
         boardName={info.name}

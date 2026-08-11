@@ -20,6 +20,7 @@ import {
   DEFAULT_INFO,
   IMAGE_BUCKET,
   hydrateBoard,
+  isSupportedImage,
   serializeAssets,
   serializeItems,
   slugify,
@@ -29,6 +30,10 @@ import {
   type MoodboardRow,
   type ProjectInfo,
 } from "@/lib/moodboard";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Images, PanelRight } from "lucide-react";
+
 
 export const Route = createFileRoute("/_authenticated/board/$boardId")({
   head: () => ({

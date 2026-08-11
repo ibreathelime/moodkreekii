@@ -107,8 +107,30 @@ export async function signPaths(paths: string[]): Promise<Record<string, string>
   return map;
 }
 
+const HEIC_RE = /\.(heic|heif)$/i;
+
+/** True for Apple HEIC/HEIF files, which browsers cannot decode natively. */
+export function isHeic(file: File) {
+  return /image\/hei[cf]/i.test(file.type) || HEIC_RE.test(file.name);
+}
+
+/** True for anything we can put on a board (after conversion). */
+export function isSupportedImage(file: File) {
+  return file.type.startsWith("image/") || isHeic(file);
+}
+
+/** Converts HEIC/HEIF to JPEG in the browser; other files pass through. */
+export async function normalizeImageFile(file: File): Promise<File> {
+  if (!isHeic(file)) return file;
+  const heic2any = (await import("heic2any")).default;
+  const out = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.92 });
+  const blob = Array.isArray(out) ? out[0]! : (out as Blob);
+  return new File([blob], file.name.replace(HEIC_RE, ".jpg"), { type: "image/jpeg" });
+}
+
 /** Uploads an image to the user's folder and returns a ready-to-use asset. */
-export async function uploadAsset(file: File, userId: string): Promise<Asset> {
+export async function uploadAsset(input: File, userId: string): Promise<Asset> {
+  const file = await normalizeImageFile(input);
   const extension = file.name.split(".").pop()?.toLowerCase() ?? "png";
   const path = `${userId}/${crypto.randomUUID()}.${extension}`;
   const { error } = await supabase.storage
@@ -120,6 +142,7 @@ export async function uploadAsset(file: File, userId: string): Promise<Asset> {
   const { width, height } = await imageDimensions(src);
   return { id: crypto.randomUUID(), name: file.name, path, src, width, height };
 }
+
 
 type SerializedAsset = Pick<Asset, "id" | "name" | "path" | "width" | "height"> & {
   /** absolute url for externally-sourced (e.g. Pinterest) assets */

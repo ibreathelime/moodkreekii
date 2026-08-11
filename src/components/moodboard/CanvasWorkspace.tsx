@@ -80,8 +80,13 @@ export function CanvasWorkspace({
   const settingsRef = useRef(onSettingsChange);
   settingsRef.current = onSettingsChange;
 
+  /** remembers the last visible placement so the toggle can restore it */
+  const infoVisible = settings.infoPlacement !== "none";
+  const lastPlacementRef = useRef<InfoPlacement>("bottom");
+  if (infoVisible) lastPlacementRef.current = settings.infoPlacement;
+
   /** true once the user picks their own zoom — stops auto-fit from fighting them */
-  const manualZoomRef = useRef(false);
+
 
   const fitToScreen = useCallback(() => {
     const el = viewportRef.current;

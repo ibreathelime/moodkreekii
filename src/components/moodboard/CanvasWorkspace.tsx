@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Eye, EyeOff, Grid3x3, Maximize, Minus, Plus, Trash2 } from "lucide-react";
 import type { CanvasItem, ProjectInfo } from "@/lib/moodboard";
-import type { BoardSettings } from "@/lib/board-presets";
+import type { BoardSettings, InfoPlacement } from "@/lib/board-presets";
 import { BoardInfoBlock } from "./BoardInfoBlock";
 
 type Props = {

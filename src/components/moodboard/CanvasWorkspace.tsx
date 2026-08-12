@@ -1,5 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Eye, EyeOff, Grid3x3, Maximize, Minus, Plus, Trash2 } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Eye,
+  EyeOff,
+  Grid3x3,
+  Maximize,
+  Minus,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import type { CanvasItem, ProjectInfo } from "@/lib/moodboard";
 import type { BoardSettings, InfoPlacement } from "@/lib/board-presets";
 import { BoardInfoBlock } from "./BoardInfoBlock";
@@ -438,6 +450,7 @@ export function CanvasWorkspace({
                 ? (e) => {
                     e.stopPropagation();
                     onSelect(null);
+                    if (e.pointerType !== "mouse") e.preventDefault();
                     setDrag({
                       mode: "info",
                       startX: e.clientX,
@@ -514,6 +527,50 @@ export function CanvasWorkspace({
         >
           {infoVisible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
         </button>
+
+        <span aria-hidden className="mx-1 h-5 w-px bg-border" />
+
+        <button
+          type="button"
+          aria-label="Previous page"
+          disabled={page === 0}
+          onClick={() => onPageChange(page - 1)}
+          className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted disabled:opacity-35"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+        </button>
+        <span className="px-1 text-xs font-semibold tabular-nums">
+          {page + 1}/{pageCount}
+        </span>
+        <button
+          type="button"
+          aria-label="Next page"
+          disabled={page >= pageCount - 1}
+          onClick={() => onPageChange(page + 1)}
+          className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted disabled:opacity-35"
+        >
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          aria-label="Add page"
+          title="Add a page"
+          onClick={onAddPage}
+          className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted"
+        >
+          <Copy className="h-3.5 w-3.5" />
+        </button>
+        {pageCount > 1 && (
+          <button
+            type="button"
+            aria-label="Delete this page"
+            title="Delete this page"
+            onClick={onRemovePage}
+            className="grid h-7 w-7 place-items-center rounded-full hover:bg-destructive hover:text-destructive-foreground"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
 
     </div>

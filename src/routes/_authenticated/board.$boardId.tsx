@@ -33,6 +33,7 @@ import {
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Images, PanelRight } from "lucide-react";
+import type { ExportOptions } from "@/components/moodboard/ExportDialog";
 
 
 export const Route = createFileRoute("/_authenticated/board/$boardId")({
@@ -104,6 +105,7 @@ function BoardPage() {
   const [exporting, setExporting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(boardId !== "new");
+  const [page, setPage] = useState(0);
   const [userId, setUserId] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const size = sizeById(settings.sizeId);
@@ -170,7 +172,7 @@ function BoardPage() {
     [items],
   );
 
-  const placeAsset = useCallback((asset: Asset, x: number, y: number) => {
+  const placeAsset = useCallback((asset: Asset, x: number, y: number, targetPage = 0) => {
     historyRef.current.commit();
     const ratio = asset.height / asset.width || 1;
     const width = Math.min(280, asset.width);
@@ -186,6 +188,7 @@ function BoardPage() {
         y: Math.max(0, y - (width * ratio) / 2),
         width,
         height: width * ratio,
+        page: targetPage,
         z: prev.reduce((max, i) => Math.max(max, i.z), 0) + 1,
       },
     ]);
@@ -289,37 +292,109 @@ function BoardPage() {
   };
 
   const handleLayout = (structure: LayoutStructure) => {
-    if (!items.length) {
+    const current = items.filter((i) => (i.page ?? 0) === page);
+    if (!current.length) {
       toast.error("Add some images to the canvas first");
       return;
     }
     setSelectedId(null);
     historyRef.current.commit();
-    setItems(
-      applyLayout(structure, items, contentArea(size.width, size.height, settings.infoPlacement)),
+    const arranged = applyLayout(
+      structure,
+      current,
+      contentArea(size.width, size.height, settings.infoPlacement),
     );
+    const byId = new Map(arranged.map((i) => [i.id, i] as const));
+    setItems((prev) => prev.map((i) => byId.get(i.id) ?? i));
     toast.success("Board rearranged");
   };
 
-  const handleExport = async () => {
-
+  const handleExport = async (options: ExportOptions) => {
     const node = canvasRef.current;
     if (!node) return;
     setSelectedId(null);
     setExporting(true);
+    const startPage = page;
+    const base = slugify(info.name);
+
     try {
-      const rendered = await captureCanvas(node, 2);
-      const link = document.createElement("a");
-      link.download = `${slugify(info.name)}.png`;
-      link.href = rendered.toDataURL("image/png", 1);
-      link.click();
-      toast.success("Exported as PNG");
+      const targets =
+        options.scope === "all"
+          ? Array.from({ length: Math.max(1, settings.pageCount) }, (_, i) => i)
+          : [startPage];
+
+      const rendered: HTMLCanvasElement[] = [];
+      for (const target of targets) {
+        setPage(target);
+        // let React paint the requested page before capturing it
+        await new Promise((r) => setTimeout(r, 260));
+        rendered.push(await captureCanvas(node, options.scale));
+      }
+
+      if (options.format === "pdf") {
+        const { jsPDF } = await import("jspdf");
+        const first = rendered[0]!;
+        const pdf = new jsPDF({
+          orientation: first.width >= first.height ? "landscape" : "portrait",
+          unit: "px",
+          format: [first.width, first.height],
+        });
+        rendered.forEach((canvas, index) => {
+          if (index > 0) {
+            pdf.addPage(
+              [canvas.width, canvas.height],
+              canvas.width >= canvas.height ? "landscape" : "portrait",
+            );
+          }
+          pdf.addImage(
+            canvas.toDataURL("image/jpeg", 0.95),
+            "JPEG",
+            0,
+            0,
+            canvas.width,
+            canvas.height,
+          );
+        });
+        pdf.save(`${base}.pdf`);
+      } else {
+        const mime = `image/${options.format}`;
+        const ext = options.format === "jpeg" ? "jpg" : options.format;
+        rendered.forEach((canvas, index) => {
+          const link = document.createElement("a");
+          link.download =
+            rendered.length > 1 ? `${base}-page-${index + 1}.${ext}` : `${base}.${ext}`;
+          link.href = canvas.toDataURL(mime, options.format === "png" ? 1 : options.quality);
+          link.click();
+        });
+      }
+      toast.success(`Exported as ${options.format.toUpperCase()}`);
     } catch (err) {
       console.error("export error", err);
       toast.error("Export failed. Please try again.");
     } finally {
+      setPage(startPage);
       setExporting(false);
     }
+  };
+
+  const addPage = () => {
+    const next = settings.pageCount + 1;
+    setSettings((p) => ({ ...p, pageCount: next }));
+    setPage(next - 1);
+    toast.success(`Page ${next} added`);
+  };
+
+  const removePage = () => {
+    if (settings.pageCount <= 1) return;
+    historyRef.current.commit();
+    setItems((prev) =>
+      prev
+        .filter((i) => (i.page ?? 0) !== page)
+        .map((i) => ((i.page ?? 0) > page ? { ...i, page: (i.page ?? 0) - 1 } : i)),
+    );
+    const next = settings.pageCount - 1;
+    setSettings((p) => ({ ...p, pageCount: next }));
+    setPage((p) => Math.min(p, next - 1));
   };
 
   if (loading) {
@@ -339,7 +414,7 @@ function BoardPage() {
         setAssets((prev) => prev.filter((a) => a.id !== id));
         setItems((prev) => prev.filter((i) => i.assetId !== id));
       }}
-      onAdd={(asset) => placeAsset(asset, size.width / 2, size.height / 2)}
+      onAdd={(asset) => placeAsset(asset, size.width / 2, size.height / 2, page)}
       onImport={(imported) =>
         setAssets((prev) => [
           ...prev,
@@ -377,6 +452,7 @@ function BoardPage() {
         canRedo={history.canRedo}
         exporting={exporting}
         saving={saving}
+        pageCount={settings.pageCount}
       />
 
       <div className="relative flex min-h-0 flex-1">
@@ -395,51 +471,63 @@ function BoardPage() {
           }}
           onDropAsset={(assetId, x, y) => {
             const asset = assets.find((a) => a.id === assetId);
-            if (asset) placeAsset(asset, x, y);
+            if (asset) placeAsset(asset, x, y, page);
           }}
           width={size.width}
           height={size.height}
           info={info}
           settings={settings}
           onSettingsChange={(patch) => setSettings((p) => ({ ...p, ...patch }))}
+          page={page}
+          pageCount={settings.pageCount}
+          onPageChange={setPage}
+          onAddPage={addPage}
+          onRemovePage={removePage}
         />
 
         <div className="hidden lg:flex">{panel}</div>
 
-        {/* mobile: sidebars live in slide-over sheets */}
-        <div className="pointer-events-none absolute right-3 bottom-4 z-30 flex flex-col gap-2 lg:hidden">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button
-                size="icon"
-                variant="secondary"
-                className="pointer-events-auto h-11 w-11 rounded-full md:hidden"
-                aria-label="Open asset library"
-              >
-                <Images className="h-4 w-4" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-[17rem] p-0 sm:max-w-none">
-              <SheetTitle className="sr-only">Asset library</SheetTitle>
-              <div className="flex h-full">{library}</div>
-            </SheetContent>
-          </Sheet>
+        {/* mobile: sidebars live in slide-over sheets, reachable from one bottom bar */}
+        <div className="pb-safe pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-3 lg:hidden">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-border bg-card/95 px-2 py-1.5 nb-shadow backdrop-blur">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-9 rounded-full px-3"
+                  aria-label="Open asset library"
+                >
+                  <Images className="h-4 w-4" />
+                  Library
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-[min(20rem,88vw)] p-0 sm:max-w-none">
+                <SheetTitle className="sr-only">Asset library</SheetTitle>
+                <div className="flex h-full">{library}</div>
+              </SheetContent>
+            </Sheet>
 
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button
-                size="icon"
-                className="pointer-events-auto h-11 w-11 rounded-full"
-                aria-label="Open project info"
-              >
-                <PanelRight className="h-4 w-4" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[21rem] p-0 sm:max-w-none">
-              <SheetTitle className="sr-only">Project info</SheetTitle>
-              <div className="flex h-full">{panel}</div>
-            </SheetContent>
-          </Sheet>
+            <span aria-hidden className="h-5 w-px bg-border" />
+
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-9 rounded-full px-3"
+                  aria-label="Open project info"
+                >
+                  <PanelRight className="h-4 w-4" />
+                  Details
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[min(23rem,92vw)] p-0 sm:max-w-none">
+                <SheetTitle className="sr-only">Project info</SheetTitle>
+                <div className="flex h-full">{panel}</div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
 

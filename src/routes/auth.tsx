@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Layers } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -80,13 +79,8 @@ function AuthPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-6 py-12 font-sans text-foreground">
       <div className="nb-shadow-lg w-full max-w-md border border-border bg-card p-6 sm:p-8">
-        <Link to="/" className="mb-8 flex items-center gap-3">
-          <span className="nb-shadow-sm grid h-10 w-10 place-items-center border border-border bg-primary text-foreground">
-            <Layers className="h-4 w-4" />
-          </span>
-          <span className="font-display text-sm font-semibold tracking-normal">
-            Moodkreek
-          </span>
+        <Link to="/" className="mb-8 inline-flex">
+          <Wordmark className="text-xl" />
         </Link>
 
         <h1 className="font-display text-3xl leading-tight font-semibold">

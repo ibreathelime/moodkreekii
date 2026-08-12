@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Layers, LogOut, Plus, Trash2 } from "lucide-react";
+import { LogOut, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { AccentPicker, ThemeToggle } from "@/components/ThemeToggle";
+import { Wordmark } from "@/components/Wordmark";
 import { supabase } from "@/integrations/supabase/client";
 import { signPaths, type MoodboardRow } from "@/lib/moodboard";
 
@@ -77,16 +78,10 @@ function DashboardPage() {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3 sm:px-8">
-        <div className="flex items-center gap-3">
-          <span className="nb-shadow-sm grid h-9 w-9 place-items-center border border-border bg-primary text-foreground">
-            <Layers className="h-4 w-4" />
-          </span>
-          <span className="font-display text-sm font-semibold tracking-normal">
-            Moodkreek
-          </span>
-        </div>
+        <Wordmark className="text-lg" />
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <AccentPicker />
           <Button variant="outline" size="sm" onClick={handleSignOut}>
             <LogOut className="h-4 w-4" />
             Sign out

@@ -11,12 +11,12 @@ import { signPaths, type MoodboardRow } from "@/lib/moodboard";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Your Moodboards — Moodcreek" },
+      { title: "Your Moodboards — Moodkreek" },
       {
         name: "description",
         content: "Every moodboard you've saved, with thumbnails, roles and descriptions.",
       },
-      { property: "og:title", content: "Your Moodboards — Moodcreek" },
+      { property: "og:title", content: "Your Moodboards — Moodkreek" },
       {
         property: "og:description",
         content: "Every moodboard you've saved, with thumbnails, roles and descriptions.",
@@ -82,7 +82,7 @@ function DashboardPage() {
             <Layers className="h-4 w-4" />
           </span>
           <span className="font-display text-sm font-semibold tracking-normal">
-            Moodcreek
+            Moodkreek
           </span>
         </div>
         <div className="flex items-center gap-2">

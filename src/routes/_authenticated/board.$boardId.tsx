@@ -38,13 +38,13 @@ import { Images, PanelRight } from "lucide-react";
 export const Route = createFileRoute("/_authenticated/board/$boardId")({
   head: () => ({
     meta: [
-      { title: "Moodboard Studio — Moodcreek" },
+      { title: "Moodboard Studio — Moodkreek" },
       {
         name: "description",
         content:
           "Arrange, resize and layer images on an open canvas, then save the board to your account or export it as a PNG.",
       },
-      { property: "og:title", content: "Moodboard Studio — Moodcreek" },
+      { property: "og:title", content: "Moodboard Studio — Moodkreek" },
       {
         property: "og:description",
         content:

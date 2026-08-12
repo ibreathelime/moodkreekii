@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 export type Theme = "light" | "dark";
 
-const KEY = "moodcreek-theme";
+const KEY = "moodkreek-theme";
 
 function systemTheme(): Theme {
   if (typeof window === "undefined") return "light";

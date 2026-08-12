@@ -31,6 +31,8 @@ export type CanvasItem = {
   note?: string;
   /** e.g. Lighting, Outfit, Creative direction */
   noteCategory?: string;
+  /** zero-based page this item lives on (multi-page boards) */
+  page?: number;
 };
 
 export type ProjectInfo = {
@@ -165,7 +167,7 @@ export function serializeAssets(assets: Asset[]): SerializedAsset[] {
 }
 
 export function serializeItems(items: CanvasItem[]): SerializedItem[] {
-  return items.map(({ id, assetId, path, name, x, y, width, height, z, src, note, noteCategory }) => ({
+  return items.map(({ id, assetId, path, name, x, y, width, height, z, src, note, noteCategory, page }) => ({
     id,
     assetId,
     path,
@@ -177,6 +179,7 @@ export function serializeItems(items: CanvasItem[]): SerializedItem[] {
     z,
     note: note ?? "",
     noteCategory: noteCategory ?? "",
+    page: page ?? 0,
     ...remoteSrc(path, src),
   }));
 }
@@ -190,7 +193,11 @@ export async function hydrateBoard(row: MoodboardRow) {
   ]);
 
   const assets: Asset[] = rawAssets.map((a) => ({ ...a, src: urls[a.path] ?? a.src ?? "" }));
-  const items: CanvasItem[] = rawItems.map((i) => ({ ...i, src: urls[i.path] ?? i.src ?? "" }));
+  const items: CanvasItem[] = rawItems.map((i) => ({
+    ...i,
+    page: i.page ?? 0,
+    src: urls[i.path] ?? i.src ?? "",
+  }));
   const info: ProjectInfo = {
     name: row.name,
     description: row.description,

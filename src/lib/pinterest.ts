@@ -17,7 +17,7 @@ function makeSeeds(prefix: string, count: number) {
   return Array.from({ length: count }, (_, i) => `${prefix}-${i + 1}`);
 }
 
-export const MOCK_ACCOUNT = { username: "studio.moodcreek", displayName: "Moodcreek Studio" };
+export const MOCK_ACCOUNT = { username: "studio.moodkreek", displayName: "Moodkreek Studio" };
 
 export const MOCK_BOARDS: PinterestBoard[] = [
   { id: "ss26", name: "SS26 Womenswear", pinCount: 8, cover: pin("ss26-1", 400, 400), seeds: makeSeeds("ss26", 8) },

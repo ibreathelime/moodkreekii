@@ -1,15 +1,9 @@
-import {
-  ArrowLeft,
-  Download,
-  LayoutGrid,
-  Layers,
-  Redo2,
-  Save,
-  Undo2,
-} from "lucide-react";
+import { ArrowLeft, LayoutGrid, Redo2, Save, Undo2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { AccentPicker, ThemeToggle } from "@/components/ThemeToggle";
+import { Wordmark } from "@/components/Wordmark";
+import { ExportDialog, type ExportOptions } from "./ExportDialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,7 +19,8 @@ type Props = {
   userName: string;
   userRole: string;
   onSave: () => void;
-  onExport: () => void;
+  onExport: (options: ExportOptions) => void;
+  pageCount: number;
   onLayout: (structure: LayoutStructure) => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -49,6 +44,7 @@ export function TopBar({
   canRedo,
   exporting,
   saving = false,
+  pageCount,
 }: Props) {
   return (
     <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border bg-card px-4 py-3 sm:flex sm:justify-between">
@@ -56,11 +52,9 @@ export function TopBar({
         <Link
           to="/dashboard"
           aria-label="Back to dashboard"
-          className="nb-shadow-sm nb-press grid h-9 w-9 shrink-0 place-items-center border border-border bg-primary text-foreground hover:bg-secondary"
+          className="nb-shadow-sm nb-press grid h-9 w-9 shrink-0 place-items-center rounded-md border border-border bg-secondary text-foreground hover:bg-muted"
         >
-          <span className="relative grid place-items-center">
-            <Layers className="h-4 w-4" />
-          </span>
+          <Wordmark compact className="text-base" />
         </Link>
         <div className="min-w-0">
           <h1 className="truncate font-display text-sm font-semibold">
@@ -81,6 +75,7 @@ export function TopBar({
           </Link>
         </Button>
         <ThemeToggle className="h-8 w-8" />
+        <AccentPicker className="h-8 w-8" />
         <div className="flex items-center gap-1">
           <Button
             variant="outline"
@@ -144,10 +139,7 @@ export function TopBar({
           <Save className="h-4 w-4" />
           {saving ? "Saving…" : "Save Board"}
         </Button>
-        <Button size="sm" onClick={onExport} disabled={exporting}>
-          <Download className="h-4 w-4" />
-          {exporting ? "Exporting…" : "Export as Image"}
-        </Button>
+        <ExportDialog pageCount={pageCount} exporting={exporting} onExport={onExport} />
       </div>
     </header>
   );

@@ -3,17 +3,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Moodcreek" },
+      { title: "Privacy Policy — Moodkreek" },
       {
         name: "description",
         content:
-          "How Moodcreek collects, stores and uses your account details, uploaded images and connected Pinterest data.",
+          "How Moodkreek collects, stores and uses your account details, uploaded images and connected Pinterest data.",
       },
-      { property: "og:title", content: "Privacy Policy — Moodcreek" },
+      { property: "og:title", content: "Privacy Policy — Moodkreek" },
       {
         property: "og:description",
         content:
-          "How Moodcreek collects, stores and uses your account details, uploaded images and connected Pinterest data.",
+          "How Moodkreek collects, stores and uses your account details, uploaded images and connected Pinterest data.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -37,13 +37,13 @@ function PrivacyPage() {
       <div className="mx-auto max-w-2xl space-y-10">
         <header className="space-y-3">
           <Link to="/" className="text-xs font-medium text-muted-foreground hover:text-foreground">
-            ← Back to Moodcreek
+            ← Back to Moodkreek
           </Link>
           <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
             Privacy Policy
           </h1>
           <p className="text-sm text-muted-foreground">
-            This policy explains what Moodcreek stores when you create moodboards. It reflects the
+            This policy explains what Moodkreek stores when you create moodboards. It reflects the
             app owner's own commitments.
           </p>
         </header>

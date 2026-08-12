@@ -104,6 +104,8 @@ export type BoardSettings = {
   infoX: number;
   infoY: number;
   notesDisplay: NotesDisplay;
+  /** number of pages in the board */
+  pageCount: number;
 };
 
 export const DEFAULT_SETTINGS: BoardSettings = {
@@ -113,6 +115,7 @@ export const DEFAULT_SETTINGS: BoardSettings = {
   infoX: 64,
   infoY: 64,
   notesDisplay: "caption",
+  pageCount: 1,
 };
 
 export const INFO_BAND = 170;

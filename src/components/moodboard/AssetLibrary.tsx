@@ -63,7 +63,7 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
         <input
           ref={inputRef}
           type="file"
-          accept="image/*,.heic,.heif"
+          accept="image/*,.heic,.heif,.avif,.webp,.tiff,.bmp"
           multiple
           className="hidden"
           onChange={(e) => {

@@ -19,6 +19,11 @@ type Props = {
   info: ProjectInfo;
   settings: BoardSettings;
   onSettingsChange: (patch: Partial<BoardSettings>) => void;
+  page: number;
+  pageCount: number;
+  onPageChange: (page: number) => void;
+  onAddPage: () => void;
+  onRemovePage: () => void;
 };
 
 type Drag =
@@ -63,6 +68,11 @@ export function CanvasWorkspace({
   info,
   settings,
   onSettingsChange,
+  page,
+  pageCount,
+  onPageChange,
+  onAddPage,
+  onRemovePage,
 }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -213,7 +223,8 @@ export function CanvasWorkspace({
     };
   }, [drag, handleMove]);
 
-  const noted = items
+  const pageItems = items.filter((i) => (i.page ?? 0) === page);
+  const noted = pageItems
     .filter((i) => (i.note ?? "").trim())
     .slice()
     .sort((a, b) => a.y - b.y || a.x - b.x);
@@ -262,13 +273,13 @@ export function CanvasWorkspace({
             />
           )}
 
-          {items.length === 0 && (
+          {pageItems.length === 0 && (
             <p className="nb-label pointer-events-none absolute inset-x-0 top-1/2 text-center text-xs font-semibold text-muted-foreground">
               Drag images from the library onto the board
             </p>
           )}
 
-          {items.map((item) => {
+          {pageItems.map((item) => {
             const selected = item.id === selectedId;
             const note = item.note?.trim() ?? "";
             const noteIndex = noteOrder.get(item.id);
@@ -282,9 +293,11 @@ export function CanvasWorkspace({
                   width: item.width,
                   height: item.height,
                   zIndex: item.z,
+                  touchAction: "none",
                 }}
                 onPointerDown={(e) => {
                   e.stopPropagation();
+                  if (e.pointerType !== "mouse") e.preventDefault();
                   onSelect(item.id);
                   setDrag({
                     mode: "move",
@@ -372,7 +385,8 @@ export function CanvasWorkspace({
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={() => onRemove(item.id)}
                       data-html2canvas-ignore
-                      className="absolute -top-3 -right-3 rounded-full border border-border bg-card p-1 nb-shadow hover:bg-destructive hover:text-destructive-foreground"
+                      style={{ touchAction: "none" }}
+                      className="absolute -top-3 -right-3 rounded-full border border-border bg-card p-1.5 nb-shadow hover:bg-destructive hover:text-destructive-foreground md:p-1"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -382,6 +396,7 @@ export function CanvasWorkspace({
                         data-html2canvas-ignore
                         onPointerDown={(e) => {
                           e.stopPropagation();
+                          if (e.pointerType !== "mouse") e.preventDefault();
                           setDrag({
                             mode: "resize",
                             id: item.id,
@@ -394,7 +409,8 @@ export function CanvasWorkspace({
                             origH: item.height,
                           });
                         }}
-                        className={`absolute h-2.5 w-2.5 rounded-full border border-primary bg-card ${c.cls}`}
+                        style={{ touchAction: "none" }}
+                        className={`absolute h-4 w-4 rounded-full border-2 border-primary bg-card md:h-2.5 md:w-2.5 md:border ${c.cls}`}
                       />
                     ))}
                   </>
@@ -436,7 +452,7 @@ export function CanvasWorkspace({
         </div>
       </div>
 
-      <div className="pointer-events-auto sticky bottom-0 left-0 z-20 mt-4 flex w-fit max-w-full flex-wrap items-center gap-1 rounded-full border border-border bg-card/90 px-2 py-1.5 nb-shadow backdrop-blur">
+      <div className="pointer-events-auto sticky bottom-20 z-20 mx-auto mt-4 flex w-fit max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-border bg-card/95 px-2 py-1.5 nb-shadow backdrop-blur lg:bottom-2">
         <button
           type="button"
           aria-label="Zoom out"

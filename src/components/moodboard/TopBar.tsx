@@ -47,16 +47,17 @@ export function TopBar({
   pageCount,
 }: Props) {
   return (
-    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border bg-card px-4 py-3 sm:flex sm:justify-between">
+    <header className="flex flex-col gap-2 border-b border-border bg-card px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4 sm:py-3">
+      {/* row 1 — identity + primary actions */}
       <div className="flex min-w-0 items-center gap-3">
         <Link
           to="/dashboard"
           aria-label="Back to dashboard"
-          className="nb-shadow-sm nb-press grid h-9 w-9 shrink-0 place-items-center rounded-md border border-border bg-secondary text-foreground hover:bg-muted"
+          className="nb-shadow-sm nb-press grid h-10 w-10 shrink-0 place-items-center rounded-md border border-border bg-secondary text-foreground hover:bg-muted sm:h-9 sm:w-9"
         >
           <Wordmark compact className="text-base" />
         </Link>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-sm font-semibold">
             {boardName || "Untitled"}
           </h1>
@@ -65,9 +66,20 @@ export function TopBar({
             {userRole ? ` · ${userRole}` : ""}
           </p>
         </div>
+
+        {/* primary actions stay on the identity row on mobile */}
+        <div className="flex shrink-0 items-center gap-2 sm:hidden">
+          <Button variant="outline" size="sm" className="h-9" onClick={onSave} disabled={saving}>
+            <Save className="h-4 w-4" />
+            {saving ? "Saving…" : "Save"}
+          </Button>
+          <ExportDialog pageCount={pageCount} exporting={exporting} onExport={onExport} />
+        </div>
       </div>
 
-      <div className="flex shrink-0 flex-wrap items-center gap-2">
+      {/* row 2 on mobile — secondary tools, horizontally scrollable */}
+      <div className="-mx-1 flex shrink-0 items-center gap-2 overflow-x-auto px-1 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+
         <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
           <Link to="/dashboard">
             <ArrowLeft className="h-4 w-4" />

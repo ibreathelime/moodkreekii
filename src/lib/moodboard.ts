@@ -130,9 +130,49 @@ export async function normalizeImageFile(file: File): Promise<File> {
   return new File([blob], file.name.replace(HEIC_RE, ".jpg"), { type: "image/jpeg" });
 }
 
+/** Longest edge kept for uploaded images — plenty for print-scale export. */
+const MAX_EDGE = 2200;
+const COMPRESS_QUALITY = 0.82;
+
+/**
+ * Downscales large photos and re-encodes them as JPEG so boards stay light.
+ * Small images, GIFs and SVGs pass through untouched.
+ */
+export async function compressImageFile(file: File): Promise<File> {
+  if (/image\/(gif|svg\+xml)/i.test(file.type)) return file;
+  if (typeof document === "undefined") return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("decode failed"));
+      el.src = url;
+    });
+    const scale = Math.min(1, MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+    if (scale === 1 && file.size < 1_200_000) return file;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", COMPRESS_QUALITY),
+    );
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return file;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 /** Uploads an image to the user's folder and returns a ready-to-use asset. */
 export async function uploadAsset(input: File, userId: string): Promise<Asset> {
-  const file = await normalizeImageFile(input);
+  const file = await compressImageFile(await normalizeImageFile(input));
   const extension = file.name.split(".").pop()?.toLowerCase() ?? "png";
   const path = `${userId}/${crypto.randomUUID()}.${extension}`;
   const { error } = await supabase.storage
@@ -144,6 +184,7 @@ export async function uploadAsset(input: File, userId: string): Promise<Asset> {
   const { width, height } = await imageDimensions(src);
   return { id: crypto.randomUUID(), name: file.name, path, src, width, height };
 }
+
 
 
 type SerializedAsset = Pick<Asset, "id" | "name" | "path" | "width" | "height"> & {

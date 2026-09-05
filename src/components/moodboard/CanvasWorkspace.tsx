@@ -312,7 +312,12 @@ export function CanvasWorkspace({
   const captions = settings.notesDisplay === "caption";
 
   return (
-    <div ref={viewportRef} className="relative min-w-0 flex-1 overflow-auto bg-canvas p-8">
+    <div
+      ref={viewportRef}
+      style={{ touchAction: "pan-x pan-y" }}
+      className="relative min-w-0 flex-1 overflow-auto bg-canvas p-4 sm:p-8"
+    >
+
       <div className="mx-auto" style={{ width: width * zoom, height: height * zoom }}>
         <div
           ref={canvasRef}

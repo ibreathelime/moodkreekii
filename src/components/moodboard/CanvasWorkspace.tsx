@@ -143,7 +143,7 @@ export function CanvasWorkspace({
     return () => ro.disconnect();
   }, [fitToScreen]);
 
-  // wheel zoom (native listener so preventDefault works)
+  // wheel zoom (native listener so preventDefault works — also covers trackpad pinch)
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
@@ -157,6 +157,73 @@ export function CanvasWorkspace({
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
+
+  // two-finger pinch zooms the board only — never the whole page
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const points = new Map<number, { x: number; y: number }>();
+    let startDist = 0;
+    let startZoom = 1;
+
+    const dist = () => {
+      const [a, b] = [...points.values()];
+      if (!a || !b) return 0;
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return;
+      points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (points.size === 2) {
+        startDist = dist();
+        startZoom = zoomRef.current;
+        // a pinch is not a drag — drop any item gesture in progress
+        setDrag(null);
+        dirtyRef.current = false;
+      }
+    };
+
+    const move = (e: PointerEvent) => {
+      if (!points.has(e.pointerId)) return;
+      points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (points.size < 2 || !startDist) return;
+      e.preventDefault();
+      const next = clamp((startZoom * dist()) / startDist, MIN_ZOOM, MAX_ZOOM);
+      manualZoomRef.current = true;
+      setZoom(next);
+    };
+
+    const up = (e: PointerEvent) => {
+      points.delete(e.pointerId);
+      if (points.size < 2) startDist = 0;
+    };
+
+    el.addEventListener("pointerdown", down, { capture: true });
+    el.addEventListener("pointermove", move, { passive: false });
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      el.removeEventListener("pointerdown", down, { capture: true } as EventListenerOptions);
+      el.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, []);
+
+  // block the browser's own pinch-to-zoom while the finger is over the board
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const stop = (e: Event) => e.preventDefault();
+    el.addEventListener("gesturestart", stop as EventListener, { passive: false });
+    el.addEventListener("gesturechange", stop as EventListener, { passive: false });
+    return () => {
+      el.removeEventListener("gesturestart", stop as EventListener);
+      el.removeEventListener("gesturechange", stop as EventListener);
+    };
+  }, []);
+
 
 
   const handleMove = useCallback(
@@ -245,7 +312,12 @@ export function CanvasWorkspace({
   const captions = settings.notesDisplay === "caption";
 
   return (
-    <div ref={viewportRef} className="relative min-w-0 flex-1 overflow-auto bg-canvas p-8">
+    <div
+      ref={viewportRef}
+      style={{ touchAction: "pan-x pan-y" }}
+      className="relative min-w-0 flex-1 overflow-auto bg-canvas p-4 sm:p-8"
+    >
+
       <div className="mx-auto" style={{ width: width * zoom, height: height * zoom }}>
         <div
           ref={canvasRef}

@@ -52,14 +52,14 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
   };
 
   return (
-    <aside className="flex w-full max-w-full shrink-0 md:w-64 flex-col border-r border-border bg-card">
-      <div className="border-b border-border bg-primary px-4 py-3">
+    <aside className="flex h-full min-h-0 w-full max-w-full shrink-0 flex-col border-r border-border bg-card md:w-64">
+      <div className="shrink-0 border-b border-border bg-primary px-4 py-3">
         <h2 className="font-display text-xs font-semibold tracking-normal text-foreground">
           Asset library
         </h2>
       </div>
 
-      <div className="p-3">
+      <div className="shrink-0 p-3">
         <input
           ref={inputRef}
           type="file"
@@ -71,31 +71,37 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
             e.target.value = "";
           }}
         />
-        <Button variant="outline" className="w-full" onClick={() => inputRef.current?.click()}>
+        <Button
+          variant="outline"
+          className="h-11 w-full md:h-9"
+          onClick={() => inputRef.current?.click()}
+        >
           <ImagePlus className="h-4 w-4" />
           Upload images
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-1 px-3">
+      <div className="grid shrink-0 grid-cols-2 gap-1 px-3">
         {(
           [
-            ["uploads", `Uploads (${uploads.length})`],
-            ["imported", `Imported Saves (${imported.length})`],
+            ["uploads", "Uploads", uploads.length],
+            ["imported", "Imported", imported.length],
           ] as const
-        ).map(([key, label]) => (
+        ).map(([key, label, count]) => (
           <button
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`border border-border px-2 py-1.5 font-display text-[10px] leading-tight font-semibold transition ${
+            className={`flex h-10 items-center justify-center gap-1 rounded-md border border-border px-2 font-display text-[11px] leading-none font-semibold transition md:h-8 ${
               tab === key ? "nb-shadow-sm bg-secondary" : "bg-card hover:bg-muted"
             }`}
           >
             {label}
+            <span className="text-muted-foreground">({count})</span>
           </button>
         ))}
       </div>
+
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-3 pb-4">
         {visible.length === 0 ? (

@@ -146,12 +146,20 @@ export function TopBar({
         </DropdownMenu>
 
 
-        <Button variant="outline" size="sm" onClick={onSave} disabled={saving}>
-
+        <Button
+          variant="outline"
+          size="sm"
+          className="hidden sm:inline-flex"
+          onClick={onSave}
+          disabled={saving}
+        >
           <Save className="h-4 w-4" />
           {saving ? "Saving…" : "Save Board"}
         </Button>
-        <ExportDialog pageCount={pageCount} exporting={exporting} onExport={onExport} />
+        <span className="hidden sm:inline-flex">
+          <ExportDialog pageCount={pageCount} exporting={exporting} onExport={onExport} />
+        </span>
+
       </div>
     </header>
   );

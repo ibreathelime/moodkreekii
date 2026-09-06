@@ -59,39 +59,42 @@ export const Route = createFileRoute("/_authenticated/board/$boardId")({
 });
 
 const EXPORT_PATCH = `*, *::before, *::after {
-  color: #000000 !important;
-  background-color: transparent !important;
-  border-color: #000000 !important;
-  outline-color: #000000 !important;
   box-shadow: none !important;
+  animation: none !important;
+  transition: none !important;
 }
-html, body { background-color: #ffffff !important; }
-[data-export-surface] { background-color: #ffffff !important; }
-[data-note] { color: #2b2118 !important; background-color: rgba(255,255,255,0.92) !important; }
-[data-note] * { color: inherit !important; background-color: transparent !important; }`;
+[data-note] { color: #2b2118 !important; background-color: rgba(255,255,255,0.92) !important; }`;
 
 async function captureCanvas(node: HTMLElement, scale: number) {
-  // html2canvas cannot parse oklch() colors, so neutralise them with sRGB
-  // fallbacks for the duration of the capture.
-  const prevTransform = node.style.transform;
-  node.style.transform = "none";
-  const patch = document.createElement("style");
-  patch.textContent = EXPORT_PATCH;
-  document.head.appendChild(patch);
-  try {
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const html2canvas = (await import("html2canvas")).default;
-    return await html2canvas(node, {
-      backgroundColor: "#ffffff",
-      scale,
-      useCORS: true,
-      logging: false,
-    });
-  } finally {
-    patch.remove();
-    node.style.transform = prevTransform;
-  }
+  const html2canvas = (await import("html2canvas")).default;
+  const rect = node.getBoundingClientRect();
+  const width = node.offsetWidth || rect.width;
+  const height = node.offsetHeight || rect.height;
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return await html2canvas(node, {
+    backgroundColor: "#ffffff",
+    scale,
+    useCORS: true,
+    logging: false,
+    width,
+    height,
+    windowWidth: Math.max(document.documentElement.clientWidth, width),
+    windowHeight: Math.max(document.documentElement.clientHeight, height),
+    onclone: (doc, element) => {
+      // Only the cloned document is patched, so the live board never flashes.
+      const patch = doc.createElement("style");
+      patch.textContent = EXPORT_PATCH;
+      doc.head.appendChild(patch);
+      const el = element as HTMLElement;
+      el.style.transform = "none";
+      el.style.transformOrigin = "top left";
+      el.style.margin = "0";
+      el.style.width = `${width}px`;
+      el.style.height = `${height}px`;
+    },
+  });
 }
+
 
 function BoardPage() {
   const { boardId } = Route.useParams();

@@ -118,6 +118,7 @@ export function BoardInfoBlock({
             minWidth: 0,
             maxHeight: band ? 118 : undefined,
             overflow: "hidden",
+            overflowWrap: "anywhere",
             fontSize: 10.5,
             lineHeight: 1.45,
             color: "#6b5d4d",
@@ -142,7 +143,14 @@ export function BoardInfoBlock({
               >
                 {n.index}
               </span>
-              <span style={{ minWidth: 0 }}>
+              <span
+                style={{
+                  display: "block",
+                  minWidth: 0,
+                  overflowWrap: "anywhere",
+                  whiteSpace: "pre-wrap",
+                }}
+              >
                 {n.category && (
                   <span
                     style={{

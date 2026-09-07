@@ -35,6 +35,7 @@ import { Button } from "@/components/ui/button";
 import { Images, PanelRight } from "lucide-react";
 import type { ExportOptions } from "@/components/moodboard/ExportDialog";
 
+const AUTOSAVE_DELAY = 1500;
 
 export const Route = createFileRoute("/_authenticated/board/$boardId")({
   head: () => ({
@@ -66,7 +67,7 @@ const EXPORT_PATCH = `*, *::before, *::after {
 [data-note] { color: #2b2118 !important; background-color: rgba(255,255,255,0.92) !important; }`;
 
 async function captureCanvas(node: HTMLElement, scale: number) {
-  const html2canvas = (await import("html2canvas")).default;
+  const html2canvas = (await import("html2canvas-pro")).default;
   const rect = node.getBoundingClientRect();
   const width = node.offsetWidth || rect.width;
   const height = node.offsetHeight || rect.height;
@@ -231,14 +232,24 @@ function BoardPage() {
     [nextZ],
   );
 
-  const handleSave = async () => {
+  const saveBoard = useCallback(async ({
+    thumbnail,
+    notify,
+    interactive,
+  }: {
+    thumbnail: boolean;
+    notify: boolean;
+    interactive: boolean;
+  }) => {
     if (!userId) return;
-    setSelectedId(null);
-    setSaving(true);
+    if (interactive) {
+      setSelectedId(null);
+      setSaving(true);
+    }
     try {
       let thumbnailPath: string | null = null;
       const node = canvasRef.current;
-      if (node && items.length) {
+      if (thumbnail && node && items.length) {
         try {
           const rendered = await captureCanvas(node, 0.5);
           const blob = await new Promise<Blob | null>((resolve) =>
@@ -276,7 +287,7 @@ function BoardPage() {
           .select("id")
           .single();
         if (error) throw error;
-        toast.success("Board saved");
+        if (notify) toast.success("Board saved");
         navigate({
           to: "/board/$boardId",
           params: { boardId: (data as { id: string }).id },
@@ -285,14 +296,32 @@ function BoardPage() {
       } else {
         const { error } = await supabase.from("moodboards").update(payload).eq("id", boardId);
         if (error) throw error;
-        toast.success("Board saved");
+        if (notify) toast.success("Board saved");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not save the board");
+      if (notify) toast.error(err instanceof Error ? err.message : "Could not save the board");
     } finally {
-      setSaving(false);
+      if (interactive) setSaving(false);
     }
+  }, [assets, boardId, info, items, navigate, settings, userId]);
+
+  const handleSave = () => {
+    void saveBoard({ thumbnail: true, notify: true, interactive: true });
   };
+
+  const initializedBoardRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (loading || !userId) return;
+    if (initializedBoardRef.current !== boardId) {
+      initializedBoardRef.current = boardId;
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      void saveBoard({ thumbnail: false, notify: false, interactive: false });
+    }, AUTOSAVE_DELAY);
+    return () => window.clearTimeout(timer);
+  }, [assets, boardId, info, items, loading, saveBoard, settings, userId]);
 
   const handleLayout = (structure: LayoutStructure) => {
     const current = items.filter((i) => (i.page ?? 0) === page);

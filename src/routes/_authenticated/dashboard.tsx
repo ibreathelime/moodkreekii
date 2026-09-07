@@ -5,7 +5,9 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { AccentPicker, ThemeToggle } from "@/components/ThemeToggle";
+import { SettingsDialog } from "@/components/SettingsDialog";
 import { Wordmark } from "@/components/Wordmark";
+import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/integrations/supabase/client";
 import { signPaths, type MoodboardRow } from "@/lib/moodboard";
 
@@ -34,6 +36,16 @@ function DashboardPage() {
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const { user } = useSession();
+
+  const firstName = String(
+    user?.user_metadata.first_name ??
+      user?.user_metadata.given_name ??
+      user?.user_metadata.full_name?.split(" ")[0] ??
+      user?.user_metadata.name?.split(" ")[0] ??
+      user?.email?.split("@")[0] ??
+      "there",
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -82,6 +94,7 @@ function DashboardPage() {
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <AccentPicker />
+          {user && <SettingsDialog user={user} />}
           <Button variant="outline" size="sm" onClick={handleSignOut}>
             <LogOut className="h-4 w-4" />
             Sign out
@@ -92,11 +105,9 @@ function DashboardPage() {
       <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-4xl leading-none font-semibold">
-              Your moodboards
-            </h1>
+            <h1 className="font-display text-4xl leading-none font-semibold">Hey, {firstName}</h1>
             <p className="mt-3 max-w-xl text-sm font-medium">
-              Open a board to keep working — everything is restored exactly as you left it.
+              Your moodboards are ready when you are. Everything is restored exactly as you left it.
             </p>
           </div>
         </div>

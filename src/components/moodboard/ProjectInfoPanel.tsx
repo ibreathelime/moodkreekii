@@ -121,6 +121,7 @@ export function ProjectInfoPanel({
                 <Textarea
                   id="mb-note"
                   rows={6}
+                  wrap="soft"
                   placeholder="Soft window light, warm shadows — this is the mood for the opening frames."
                   value={selectedItem.note ?? ""}
                   onChange={(e) => onItemChange(selectedItem.id, { note: e.target.value })}

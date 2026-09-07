@@ -417,6 +417,10 @@ export function CanvasWorkspace({
                       color: "#2b2118",
                       fontSize: 10,
                       lineHeight: 1.35,
+                      maxHeight: "100%",
+                      overflow: "hidden",
+                      overflowWrap: "anywhere",
+                      whiteSpace: "pre-wrap",
                     }}
                   >
                     {item.noteCategory && (

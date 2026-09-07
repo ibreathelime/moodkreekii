@@ -65,6 +65,9 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        if (data.user && data.user.identities?.length === 0) {
+          throw new Error("Sorry, that email has already been used.");
+        }
         if (!data.session) {
           setCheckEmail(true);
           toast.success("Account created — check your email to confirm.");

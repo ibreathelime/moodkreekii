@@ -3,13 +3,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Moodkreek" },
+      { title: "Privacy Policy: Moodkreek" },
       {
         name: "description",
         content:
           "How Moodkreek collects, stores and uses your account details, uploaded images and connected Pinterest data.",
       },
-      { property: "og:title", content: "Privacy Policy — Moodkreek" },
+      { property: "og:title", content: "Privacy Policy: Moodkreek" },
       {
         property: "og:description",
         content:
@@ -68,6 +68,55 @@ function PrivacyPage() {
             Your data is used only to run the product: authenticating you, saving and reloading your
             boards, and generating exports and thumbnails. We do not sell your data or use it for
             advertising.
+          </p>
+        </Section>
+
+        <Section title="Third-party API data and scope">
+          <p>
+            When you connect a third-party service, such as Pinterest, Moodkreek requests and
+            processes only the boards and image assets you explicitly select for import. We do not
+            access, scan, or process unselected private data, boards, messages, contacts, or other
+            account details.
+          </p>
+          <p>
+            Imported content is used to create and maintain your Moodkreek moodboards. We do not
+            post content to connected services or use imported content for advertising, profiling,
+            or unrelated purposes.
+          </p>
+        </Section>
+
+        <Section title="Image caching and media storage">
+          <p>
+            Images you upload directly to Moodkreek are copied to a private, user-scoped storage
+            bucket. Imported third-party images are retained only as source URLs and related
+            metadata pointing to the original service. Moodkreek does not download or copy those
+            images into its storage bucket.
+          </p>
+          <p>
+            Moodkreek-stored assets are processed only to support canvas composition, thumbnail
+            generation, and moodboard exports. We do not use these assets for any unrelated purpose.
+          </p>
+        </Section>
+
+        <Section title="Authentication tokens and permissions">
+          <p>
+            When you connect a third-party account, OAuth or other authentication tokens are
+            encrypted at rest and stored securely. We use them only to perform actions you initiate,
+            such as listing the permitted boards and importing the boards and assets you select.
+          </p>
+          <p>
+            Tokens are never used to post content, alter account settings, or access data that you
+            have not approved. Disconnecting a third-party account revokes Moodkreek's API access
+            and immediately purges the associated access tokens from our systems.
+          </p>
+        </Section>
+
+        <Section title="Third-party platform terms">
+          <p>
+            Your use of imported media remains subject to the privacy policy, terms of service,
+            developer terms, and usage guidelines of the service that supplied it, including the
+            Pinterest Terms of Service and Pinterest Developer Guidelines where applicable. You
+            are responsible for having the right to use and import content from those services.
           </p>
         </Section>
 

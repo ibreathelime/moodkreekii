@@ -46,14 +46,6 @@ Export should use html2canvas and export ONLY the canvas area as a high quality 
 
 The interface should be clean, responsive and built using React, TypeScript, TailwindCSS and shadcn/ui.
 
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://moodkreek.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/9733c7c6-83d7-4f65-8ff4-f663779a3743).
-
 - **Ship faster**: describe what you want to build and Lovable handles the code.
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
 - **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.

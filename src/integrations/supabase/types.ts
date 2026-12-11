@@ -29,6 +29,8 @@ export type Database = {
           user_id: string
           user_name: string
           user_role: string
+          version: number
+          updated_by: string | null
         }
         Insert: {
           assets?: Json
@@ -44,6 +46,8 @@ export type Database = {
           user_id: string
           user_name?: string
           user_role?: string
+          version?: number
+          updated_by?: string | null
         }
         Update: {
           assets?: Json
@@ -59,6 +63,77 @@ export type Database = {
           user_id?: string
           user_name?: string
           user_role?: string
+          version?: number
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      board_members: {
+        Row: {
+          board_id: string
+          user_id: string
+          email: string
+          display_name: string
+          role: string
+          invited_by: string | null
+          created_at: string
+        }
+        Insert: {
+          board_id: string
+          user_id: string
+          email?: string
+          display_name?: string
+          role: string
+          invited_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          board_id?: string
+          user_id?: string
+          email?: string
+          display_name?: string
+          role?: string
+          invited_by?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      board_invites: {
+        Row: {
+          id: string
+          board_id: string
+          email: string
+          role: string
+          token: string
+          created_by: string
+          created_at: string
+          expires_at: string
+          accepted_at: string | null
+          accepted_by: string | null
+        }
+        Insert: {
+          id?: string
+          board_id: string
+          email: string
+          role: string
+          token?: string
+          created_by?: string
+          created_at?: string
+          expires_at?: string
+          accepted_at?: string | null
+          accepted_by?: string | null
+        }
+        Update: {
+          id?: string
+          board_id?: string
+          email?: string
+          role?: string
+          token?: string
+          created_by?: string
+          created_at?: string
+          expires_at?: string
+          accepted_at?: string | null
+          accepted_by?: string | null
         }
         Relationships: []
       }
@@ -67,7 +142,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_board_invite: { Args: { p_token: string }; Returns: string }
+      board_role: { Args: { p_board: string }; Returns: string | null }
+      is_board_owner: { Args: { p_board: string }; Returns: boolean }
+      shares_board_with: { Args: { p_folder: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

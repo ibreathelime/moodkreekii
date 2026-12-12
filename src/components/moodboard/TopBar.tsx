@@ -23,11 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  LAYOUT_STRUCTURES,
-  type LayoutStructure,
-  type Orientation,
-} from "@/lib/board-presets";
+import { LAYOUT_STRUCTURES, type LayoutStructure, type Orientation } from "@/lib/board-presets";
 import { BoardShareDialog } from "./BoardShareDialog";
 
 type Props = {
@@ -116,13 +112,13 @@ export function TopBar({
             Boards
           </Link>
         </Button>
-        <ThemeToggle className="h-11 w-11 md:h-8 md:w-8" />
-        <AccentPicker className="h-11 w-11 md:h-8 md:w-8" />
+        <ThemeToggle className="h-11 w-11 shrink-0 md:h-8 md:w-8" />
+        <AccentPicker className="h-11 w-11 shrink-0 md:h-8 md:w-8" />
         {canShare && boardId !== "new" && (
           <BoardShareDialog boardId={boardId} className="h-11 md:h-8" />
         )}
         {!readOnly && (
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <Button
               variant="outline"
               size="icon"
@@ -150,7 +146,7 @@ export function TopBar({
         {!readOnly && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="secondary" size="sm" className="h-11 md:h-8">
+              <Button variant="secondary" size="sm" className="h-11 shrink-0 md:h-8">
                 <LayoutGrid className="h-4 w-4" />
                 Layout
               </Button>
@@ -185,7 +181,7 @@ export function TopBar({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-11 capitalize md:h-8"
+                className="h-11 shrink-0 capitalize md:h-8"
                 aria-label={`Board orientation: ${orientation}`}
               >
                 {orientation === "landscape" ? (

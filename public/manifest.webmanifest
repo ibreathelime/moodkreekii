@@ -1,0 +1,18 @@
+{
+  "name": "Moodkreek Moodboards",
+  "short_name": "Moodkreek",
+  "description": "Create, share, and arrange moodboards with your team.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f6f1",
+  "theme_color": "#f8f6f1",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

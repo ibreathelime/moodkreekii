@@ -13,7 +13,6 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 
-
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -79,16 +78,37 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#f8f6f1" },
       { title: "Moodkreek — Visual Boards for Creative Teams" },
-      { name: "description", content: "Build moodboards in the browser: upload images, drag them onto an infinite-feeling canvas, resize freely, and export a high-quality PNG." },
+      {
+        name: "description",
+        content:
+          "Build moodboards in the browser: upload images, drag them onto an infinite-feeling canvas, resize freely, and export a high-quality PNG.",
+      },
       { property: "og:title", content: "Moodkreek — Visual Boards for Creative Teams" },
-      { property: "og:description", content: "Build moodboards in the browser: upload images, drag them onto an infinite-feeling canvas, resize freely, and export a high-quality PNG." },
+      {
+        property: "og:description",
+        content:
+          "Build moodboards in the browser: upload images, drag them onto an infinite-feeling canvas, resize freely, and export a high-quality PNG.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Moodkreek — Visual Boards for Creative Teams" },
-      { name: "twitter:description", content: "Build moodboards in the browser: upload images, drag them onto an infinite-feeling canvas, resize freely, and export a high-quality PNG." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/8f0052b1-fb32-436f-a249-f37fa06a705d" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/8f0052b1-fb32-436f-a249-f37fa06a705d" },
+      {
+        name: "twitter:description",
+        content:
+          "Build moodboards in the browser: upload images, drag them onto an infinite-feeling canvas, resize freely, and export a high-quality PNG.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/8f0052b1-fb32-436f-a249-f37fa06a705d",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/8f0052b1-fb32-436f-a249-f37fa06a705d",
+      },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -102,6 +122,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/app-icon.svg", type: "image/svg+xml" },
     ],
   }),
 
@@ -128,12 +150,19 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch((error: unknown) => {
+        console.error("Service worker registration failed", error);
+      });
+    }
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Toaster />
     </QueryClientProvider>
-
   );
 }

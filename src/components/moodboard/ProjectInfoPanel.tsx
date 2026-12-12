@@ -30,6 +30,7 @@ type Props = {
   onSettingsChange: (patch: Partial<BoardSettings>) => void;
   selectedItem: CanvasItem | null;
   onItemChange: (id: string, patch: Partial<CanvasItem>) => void;
+  readOnly?: boolean;
 };
 
 function PlacementGlyph({ placement }: { placement: InfoPlacement }) {
@@ -40,7 +41,9 @@ function PlacementGlyph({ placement }: { placement: InfoPlacement }) {
       {placement === "bottom" && <span className={`${bar} inset-x-0 bottom-0 h-2.5`} />}
       {placement === "left" && <span className={`${bar} inset-y-0 left-0 w-3`} />}
       {placement === "right" && <span className={`${bar} inset-y-0 right-0 w-3`} />}
-      {placement === "free" && <span className={`${bar} bottom-1.5 left-1.5 h-3 w-5 rounded-[2px]`} />}
+      {placement === "free" && (
+        <span className={`${bar} bottom-1.5 left-1.5 h-3 w-5 rounded-[2px]`} />
+      )}
     </span>
   );
 }
@@ -52,13 +55,14 @@ export function ProjectInfoPanel({
   onSettingsChange,
   selectedItem,
   onItemChange,
+  readOnly = false,
 }: Props) {
   const size = sizeById(settings.sizeId);
   const font = fontById(settings.fontId);
   const [tab, setTab] = useState("info");
 
   useEffect(() => {
-    if (selectedItem) setTab("note");
+    if (selectedItem?.id) setTab("note");
   }, [selectedItem?.id]);
 
   return (
@@ -75,7 +79,6 @@ export function ProjectInfoPanel({
             Template
           </TabsTrigger>
         </TabsList>
-
 
         <TabsContent value="note" className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
           {!selectedItem ? (
@@ -98,6 +101,7 @@ export function ProjectInfoPanel({
                 <Label>Category</Label>
                 <Select
                   value={selectedItem.noteCategory || "none"}
+                  disabled={readOnly}
                   onValueChange={(v) =>
                     onItemChange(selectedItem.id, { noteCategory: v === "none" ? "" : v })
                   }
@@ -124,23 +128,28 @@ export function ProjectInfoPanel({
                   wrap="soft"
                   placeholder="Soft window light, warm shadows — this is the mood for the opening frames."
                   value={selectedItem.note ?? ""}
+                  disabled={readOnly}
                   onChange={(e) => onItemChange(selectedItem.id, { note: e.target.value })}
                 />
               </div>
 
               <p className="text-[11px] leading-relaxed text-muted-foreground">
-                Notes are saved with the board. Choose how they appear in the Template tab —
-                hidden, as captions, or as a numbered legend.
+                Notes are saved with the board. Choose how they appear in the Template tab — hidden,
+                as captions, or as a numbered legend.
               </p>
             </>
           )}
         </TabsContent>
 
-
         <TabsContent value="info" className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
           <div className="space-y-2">
             <Label htmlFor="mb-name">Moodboard name</Label>
-            <Input id="mb-name" value={info.name} onChange={(e) => onChange({ name: e.target.value })} />
+            <Input
+              id="mb-name"
+              value={info.name}
+              disabled={readOnly}
+              onChange={(e) => onChange({ name: e.target.value })}
+            />
           </div>
 
           <div className="space-y-2">
@@ -149,6 +158,7 @@ export function ProjectInfoPanel({
               id="mb-desc"
               rows={4}
               value={info.description}
+              disabled={readOnly}
               onChange={(e) => onChange({ description: e.target.value })}
             />
           </div>
@@ -160,6 +170,7 @@ export function ProjectInfoPanel({
               rows={3}
               placeholder="Ada Lovelace, Ray Eames"
               value={info.collaborators}
+              disabled={readOnly}
               onChange={(e) => onChange({ collaborators: e.target.value })}
             />
           </div>
@@ -169,6 +180,7 @@ export function ProjectInfoPanel({
             <Input
               id="mb-user"
               value={info.userName}
+              disabled={readOnly}
               onChange={(e) => onChange({ userName: e.target.value })}
             />
           </div>
@@ -178,6 +190,7 @@ export function ProjectInfoPanel({
             <Input
               id="mb-role"
               value={info.userRole}
+              disabled={readOnly}
               onChange={(e) => onChange({ userRole: e.target.value })}
             />
           </div>
@@ -191,7 +204,11 @@ export function ProjectInfoPanel({
         <TabsContent value="template" className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
           <div className="space-y-2">
             <Label>Board size</Label>
-            <Select value={settings.sizeId} onValueChange={(v) => onSettingsChange({ sizeId: v })}>
+            <Select
+              value={settings.sizeId}
+              disabled={readOnly}
+              onValueChange={(v) => onSettingsChange({ sizeId: v })}
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -210,7 +227,11 @@ export function ProjectInfoPanel({
 
           <div className="space-y-2">
             <Label>Typeface</Label>
-            <Select value={settings.fontId} onValueChange={(v) => onSettingsChange({ fontId: v })}>
+            <Select
+              value={settings.fontId}
+              disabled={readOnly}
+              onValueChange={(v) => onSettingsChange({ fontId: v })}
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -231,6 +252,7 @@ export function ProjectInfoPanel({
                 <button
                   key={p.id}
                   type="button"
+                  disabled={readOnly}
                   onClick={() => onSettingsChange({ infoPlacement: p.id })}
                   className={`nb-press flex flex-col items-center gap-1.5 rounded-md border p-2 text-[10px] font-medium ${
                     settings.infoPlacement === p.id
@@ -257,6 +279,7 @@ export function ProjectInfoPanel({
                 <button
                   key={n.id}
                   type="button"
+                  disabled={readOnly}
                   onClick={() => onSettingsChange({ notesDisplay: n.id })}
                   className={`nb-press rounded-md border p-2 text-left text-[11px] ${
                     settings.notesDisplay === n.id
@@ -270,8 +293,6 @@ export function ProjectInfoPanel({
               ))}
             </div>
           </div>
-
-
 
           <div className="space-y-2">
             <Label>Preview</Label>

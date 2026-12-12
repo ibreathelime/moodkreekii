@@ -96,7 +96,6 @@ async function captureCanvas(node: HTMLElement, scale: number) {
   });
 }
 
-
 function BoardPage() {
   const { boardId } = Route.useParams();
   const navigate = useNavigate();
@@ -111,7 +110,11 @@ function BoardPage() {
   const [loading, setLoading] = useState(boardId !== "new");
   const [page, setPage] = useState(0);
   const [userId, setUserId] = useState<string | null>(null);
+  const [canEdit, setCanEdit] = useState(boardId === "new");
   const canvasRef = useRef<HTMLDivElement>(null);
+  const updatedAtRef = useRef<string | null>(null);
+  const ownerIdRef = useRef<string | null>(null);
+  const skipAutosaveRef = useRef(false);
   const size = sizeById(settings.sizeId);
 
   const applyItems = useCallback((next: CanvasItem[]) => {
@@ -126,6 +129,9 @@ function BoardPage() {
 
   useEffect(() => {
     let cancelled = false;
+    let channel: ReturnType<typeof supabase.channel> | undefined;
+    setLoading(true);
+    setCanEdit(boardId === "new");
     (async () => {
       const { data } = await supabase.auth.getUser();
       if (cancelled) return;
@@ -133,6 +139,8 @@ function BoardPage() {
       setUserId(user?.id ?? null);
 
       if (boardId === "new") {
+        setCanEdit(true);
+        ownerIdRef.current = user?.id ?? null;
         setAssets([]);
         setItems([]);
         setSettings(DEFAULT_SETTINGS);
@@ -157,6 +165,27 @@ function BoardPage() {
         return;
       }
 
+      const owner = row.user_id === user?.id;
+      ownerIdRef.current = row.user_id;
+      if (!owner && user?.email) {
+        const { data: membership, error: membershipError } = await supabase
+          .from("board_collaborators")
+          .select("role")
+          .eq("board_id", boardId)
+          .eq("email", user.email.toLowerCase())
+          .maybeSingle();
+        if (cancelled) return;
+        if (membershipError) {
+          toast.error("Could not check your board access");
+          navigate({ to: "/dashboard", replace: true });
+          return;
+        }
+        setCanEdit(membership?.role === "editor");
+      } else {
+        setCanEdit(owner);
+      }
+
+      updatedAtRef.current = row.updated_at;
       const hydrated = await hydrateBoard(row as unknown as MoodboardRow);
       if (cancelled) return;
       setAssets(hydrated.assets);
@@ -165,41 +194,79 @@ function BoardPage() {
       setSettings(hydrated.settings);
       historyRef.current.reset();
       setLoading(false);
+
+      channel = supabase
+        .channel(`moodboard-${boardId}`)
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "moodboards", filter: `id=eq.${boardId}` },
+          async (event) => {
+            const timestamp = String(event.new.updated_at ?? "");
+            if (!timestamp || timestamp <= (updatedAtRef.current ?? "")) return;
+            const { data: latest, error: latestError } = await supabase
+              .from("moodboards")
+              .select("*")
+              .eq("id", boardId)
+              .maybeSingle();
+            if (latestError || !latest) {
+              console.error("Could not refresh a shared board", latestError);
+              toast.error("Could not refresh the latest board changes");
+              return;
+            }
+            if (cancelled) return;
+            const latestHydrated = await hydrateBoard(latest as unknown as MoodboardRow);
+            updatedAtRef.current = latest.updated_at;
+            skipAutosaveRef.current = true;
+            setAssets(latestHydrated.assets);
+            setItems(latestHydrated.items);
+            setInfo(latestHydrated.info);
+            setSettings(latestHydrated.settings);
+            historyRef.current.reset();
+            toast.info("Board updated by a collaborator");
+          },
+        )
+        .subscribe((status) => {
+          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            console.error(`Board realtime subscription ${status.toLowerCase()}`);
+          }
+        });
     })();
     return () => {
       cancelled = true;
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [boardId, navigate]);
 
-  const nextZ = useCallback(
-    () => items.reduce((max, i) => Math.max(max, i.z), 0) + 1,
-    [items],
+  const nextZ = useCallback(() => items.reduce((max, i) => Math.max(max, i.z), 0) + 1, [items]);
+
+  const placeAsset = useCallback(
+    (asset: Asset, x: number, y: number, targetPage = 0) => {
+      if (!canEdit) return;
+      historyRef.current.commit();
+      const ratio = asset.height / asset.width || 1;
+      const width = Math.min(280, asset.width);
+      setItems((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          assetId: asset.id,
+          path: asset.path,
+          src: asset.src,
+          name: asset.name,
+          x: Math.max(0, x - width / 2),
+          y: Math.max(0, y - (width * ratio) / 2),
+          width,
+          height: width * ratio,
+          page: targetPage,
+          z: prev.reduce((max, i) => Math.max(max, i.z), 0) + 1,
+        },
+      ]);
+    },
+    [canEdit],
   );
 
-  const placeAsset = useCallback((asset: Asset, x: number, y: number, targetPage = 0) => {
-    historyRef.current.commit();
-    const ratio = asset.height / asset.width || 1;
-    const width = Math.min(280, asset.width);
-    setItems((prev) => [
-      ...prev,
-      {
-        id: crypto.randomUUID(),
-        assetId: asset.id,
-        path: asset.path,
-        src: asset.src,
-        name: asset.name,
-        x: Math.max(0, x - width / 2),
-        y: Math.max(0, y - (width * ratio) / 2),
-        width,
-        height: width * ratio,
-        page: targetPage,
-        z: prev.reduce((max, i) => Math.max(max, i.z), 0) + 1,
-      },
-    ]);
-  }, []);
-
   const handleUpload = async (files: FileList | null) => {
-    if (!files?.length || !userId) return;
+    if (!canEdit || !files?.length || !userId) return;
     const images = Array.from(files).filter(isSupportedImage);
     if (!images.length) {
       toast.error("Only image files are supported.");
@@ -209,101 +276,123 @@ function BoardPage() {
       const loaded = await Promise.all(images.map((file) => uploadAsset(file, userId)));
       setAssets((prev) => [...prev, ...loaded]);
       toast.success(`${loaded.length} image${loaded.length > 1 ? "s" : ""} added to library`);
-    } catch {
-      toast.error("Some images could not be uploaded.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Some images could not be uploaded.");
     }
   };
 
-
-  const handleUpdate = useCallback((id: string, patch: Partial<CanvasItem>) => {
-    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));
-  }, []);
+  const handleUpdate = useCallback(
+    (id: string, patch: Partial<CanvasItem>) => {
+      if (!canEdit) return;
+      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));
+    },
+    [canEdit],
+  );
 
   const handleSelect = useCallback(
     (id: string | null) => {
       setSelectedId(id);
-      if (!id) return;
+      if (!id || !canEdit) return;
       const top = nextZ();
       const target = itemsRef.current.find((i) => i.id === id);
       if (!target || target.z >= top - 1) return;
       historyRef.current.commit();
       setItems((prev) => prev.map((i) => (i.id === id ? { ...i, z: top } : i)));
     },
-    [nextZ],
+    [canEdit, nextZ],
   );
 
-  const saveBoard = useCallback(async ({
-    thumbnail,
-    notify,
-    interactive,
-  }: {
-    thumbnail: boolean;
-    notify: boolean;
-    interactive: boolean;
-  }) => {
-    if (!userId) return;
-    if (interactive) {
-      setSelectedId(null);
-      setSaving(true);
-    }
-    try {
-      let thumbnailPath: string | null = null;
-      const node = canvasRef.current;
-      if (thumbnail && node && items.length) {
-        try {
-          const rendered = await captureCanvas(node, 0.5);
-          const blob = await new Promise<Blob | null>((resolve) =>
-            rendered.toBlob(resolve, "image/png", 0.9),
-          );
-          if (blob) {
-            const path = `${userId}/thumbnails/${boardId === "new" ? crypto.randomUUID() : boardId}.png`;
-            const { error } = await supabase.storage
-              .from(IMAGE_BUCKET)
-              .upload(path, blob, { contentType: "image/png", upsert: true });
-            if (!error) thumbnailPath = path;
+  const saveBoard = useCallback(
+    async ({
+      thumbnail,
+      notify,
+      interactive,
+    }: {
+      thumbnail: boolean;
+      notify: boolean;
+      interactive: boolean;
+    }) => {
+      if (!userId || !canEdit) return;
+      if (interactive) {
+        setSelectedId(null);
+        setSaving(true);
+      }
+      try {
+        let thumbnailPath: string | null = null;
+        const node = canvasRef.current;
+        if (thumbnail && node && items.length && userId === ownerIdRef.current) {
+          try {
+            const rendered = await captureCanvas(node, 0.5);
+            const blob = await new Promise<Blob | null>((resolve) =>
+              rendered.toBlob(resolve, "image/png", 0.9),
+            );
+            if (blob) {
+              const path = `${userId}/thumbnails/${boardId === "new" ? crypto.randomUUID() : boardId}.png`;
+              const { error } = await supabase.storage
+                .from(IMAGE_BUCKET)
+                .upload(path, blob, { contentType: "image/png", upsert: true });
+              if (!error) thumbnailPath = path;
+            }
+          } catch {
+            /* thumbnail is best-effort */
           }
-        } catch {
-          /* thumbnail is best-effort */
         }
-      }
 
-      const payload = {
-        user_id: userId,
-        name: info.name,
-        description: info.description,
-        collaborators: info.collaborators,
-        user_name: info.userName,
-        user_role: info.userRole,
-        items: serializeItems(items),
-        assets: serializeAssets(assets),
-        settings,
-        ...(thumbnailPath ? { thumbnail_url: thumbnailPath } : {}),
-      };
+        const payload = {
+          user_id: userId,
+          name: info.name,
+          description: info.description,
+          collaborators: info.collaborators,
+          user_name: info.userName,
+          user_role: info.userRole,
+          items: serializeItems(items),
+          assets: serializeAssets(assets),
+          settings,
+          ...(thumbnailPath ? { thumbnail_url: thumbnailPath } : {}),
+        };
 
-      if (boardId === "new") {
-        const { data, error } = await supabase
-          .from("moodboards")
-          .insert(payload)
-          .select("id")
-          .single();
-        if (error) throw error;
-        if (notify) toast.success("Board saved");
-        navigate({
-          to: "/board/$boardId",
-          params: { boardId: (data as { id: string }).id },
-          replace: true,
-        });
-      } else {
-        const { error } = await supabase.from("moodboards").update(payload).eq("id", boardId);
-        if (error) throw error;
-        if (notify) toast.success("Board saved");
+        if (boardId === "new") {
+          const { data, error } = await supabase
+            .from("moodboards")
+            .insert(payload)
+            .select("id, updated_at")
+            .single();
+          if (error) throw error;
+          updatedAtRef.current = data.updated_at;
+          if (notify) toast.success("Board saved");
+          navigate({
+            to: "/board/$boardId",
+            params: { boardId: (data as { id: string }).id },
+            replace: true,
+          });
+        } else {
+          const { user_id: _ownerId, ...updatePayload } = payload;
+          const { data, error } = await supabase
+            .from("moodboards")
+            .update(updatePayload)
+            .eq("id", boardId)
+            .eq("updated_at", updatedAtRef.current ?? "")
+            .select("updated_at")
+            .maybeSingle();
+          if (error) throw error;
+          if (!data) {
+            throw new Error("Another collaborator saved first. The latest board will be reloaded.");
+          }
+          updatedAtRef.current = data.updated_at;
+          if (notify) toast.success("Board saved");
+        }
+      } catch (err) {
+        if (notify) toast.error(err instanceof Error ? err.message : "Could not save the board");
+        else {
+          console.error("Board autosave failed", err);
+          toast.error(err instanceof Error ? `Autosave failed: ${err.message}` : "Autosave failed");
+        }
+      } finally {
+        if (interactive) setSaving(false);
       }
-    } catch (err) {
-      if (notify) toast.error(err instanceof Error ? err.message : "Could not save the board");
-    } finally {
-      if (interactive) setSaving(false);
-    }
-  }, [assets, boardId, info, items, navigate, settings, userId]);
+    },
+    [assets, boardId, canEdit, info, items, navigate, settings, userId],
+  );
 
   const handleSave = () => {
     void saveBoard({ thumbnail: true, notify: true, interactive: true });
@@ -311,7 +400,11 @@ function BoardPage() {
 
   const initializedBoardRef = useRef<string | null>(null);
   useEffect(() => {
-    if (loading || !userId) return;
+    if (loading || !userId || !canEdit) return;
+    if (skipAutosaveRef.current) {
+      skipAutosaveRef.current = false;
+      return;
+    }
     if (initializedBoardRef.current !== boardId) {
       initializedBoardRef.current = boardId;
       return;
@@ -321,9 +414,10 @@ function BoardPage() {
       void saveBoard({ thumbnail: false, notify: false, interactive: false });
     }, AUTOSAVE_DELAY);
     return () => window.clearTimeout(timer);
-  }, [assets, boardId, info, items, loading, saveBoard, settings, userId]);
+  }, [assets, boardId, canEdit, info, items, loading, saveBoard, settings, userId]);
 
   const handleLayout = (structure: LayoutStructure) => {
+    if (!canEdit) return;
     const current = items.filter((i) => (i.page ?? 0) === page);
     if (!current.length) {
       toast.error("Add some images to the canvas first");
@@ -410,6 +504,7 @@ function BoardPage() {
   };
 
   const addPage = () => {
+    if (!canEdit) return;
     const next = settings.pageCount + 1;
     setSettings((p) => ({ ...p, pageCount: next }));
     setPage(next - 1);
@@ -417,6 +512,7 @@ function BoardPage() {
   };
 
   const removePage = () => {
+    if (!canEdit) return;
     if (settings.pageCount <= 1) return;
     historyRef.current.commit();
     setItems((prev) =>
@@ -429,6 +525,52 @@ function BoardPage() {
     setPage((p) => Math.min(p, next - 1));
   };
 
+  const removeItem = (id: string) => {
+    if (!canEdit) return;
+    historyRef.current.commit();
+    setItems((prev) => prev.filter((i) => i.id !== id));
+    setSelectedId(null);
+  };
+
+  const duplicateItem = (id: string) => {
+    if (!canEdit) return;
+    const item = itemsRef.current.find((entry) => entry.id === id);
+    if (!item) return;
+    historyRef.current.commit();
+    setItems((prev) => [
+      ...prev,
+      {
+        ...item,
+        id: crypto.randomUUID(),
+        x: item.x + 24,
+        y: item.y + 24,
+        z: prev.reduce((max, entry) => Math.max(max, entry.z), 0) + 1,
+      },
+    ]);
+  };
+
+  useEffect(() => {
+    if (!canEdit) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Delete" && event.key !== "Backspace") return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.closest("input, textarea, select, [contenteditable='true']"))
+      ) {
+        return;
+      }
+      if (!selectedId) return;
+      event.preventDefault();
+      historyRef.current.commit();
+      setItems((prev) => prev.filter((item) => item.id !== selectedId));
+      setSelectedId(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [canEdit, selectedId]);
+
   if (loading) {
     return (
       <div className="nb-label grid h-screen place-items-center bg-background text-xs font-semibold">
@@ -440,18 +582,18 @@ function BoardPage() {
   const library = (
     <AssetLibrary
       assets={assets}
+      readOnly={!canEdit}
       onUpload={handleUpload}
       onRemove={(id) => {
+        if (!canEdit) return;
         history.commit();
         setAssets((prev) => prev.filter((a) => a.id !== id));
         setItems((prev) => prev.filter((i) => i.assetId !== id));
       }}
       onAdd={(asset) => placeAsset(asset, size.width / 2, size.height / 2, page)}
       onImport={(imported) =>
-        setAssets((prev) => [
-          ...prev,
-          ...imported.filter((a) => !prev.some((p) => p.id === a.id)),
-        ])
+        canEdit &&
+        setAssets((prev) => [...prev, ...imported.filter((a) => !prev.some((p) => p.id === a.id))])
       }
     />
   );
@@ -464,11 +606,11 @@ function BoardPage() {
       onSettingsChange={(patch) => setSettings((p) => ({ ...p, ...patch }))}
       selectedItem={items.find((i) => i.id === selectedId) ?? null}
       onItemChange={handleUpdate}
+      readOnly={!canEdit}
     />
   );
 
   return (
-
     <div className="flex h-screen flex-col overflow-hidden bg-background font-sans text-foreground">
       <TopBar
         boardName={info.name}
@@ -485,6 +627,9 @@ function BoardPage() {
         exporting={exporting}
         saving={saving}
         pageCount={settings.pageCount}
+        boardId={boardId}
+        canShare={userId !== null && ownerIdRef.current === userId && boardId !== "new"}
+        readOnly={!canEdit}
       />
 
       <div className="relative flex min-h-0 flex-1">
@@ -494,13 +639,12 @@ function BoardPage() {
           items={items}
           canvasRef={canvasRef}
           selectedId={selectedId}
+          readOnly={!canEdit}
+          onDuplicate={duplicateItem}
           onSelect={handleSelect}
           onUpdate={handleUpdate}
           onBeforeChange={history.commit}
-          onRemove={(id) => {
-            history.commit();
-            setItems((prev) => prev.filter((i) => i.id !== id));
-          }}
+          onRemove={removeItem}
           onDropAsset={(assetId, x, y) => {
             const asset = assets.find((a) => a.id === assetId);
             if (asset) placeAsset(asset, x, y, page);
@@ -562,7 +706,6 @@ function BoardPage() {
           </div>
         </div>
       </div>
-
     </div>
   );
 }

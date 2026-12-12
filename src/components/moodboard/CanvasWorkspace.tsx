@@ -15,6 +15,12 @@ import {
 import type { CanvasItem, ProjectInfo } from "@/lib/moodboard";
 import type { BoardSettings, InfoPlacement } from "@/lib/board-presets";
 import { BoardInfoBlock } from "./BoardInfoBlock";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 
 type Props = {
   items: CanvasItem[];
@@ -36,6 +42,8 @@ type Props = {
   onPageChange: (page: number) => void;
   onAddPage: () => void;
   onRemovePage: () => void;
+  readOnly: boolean;
+  onDuplicate: (id: string) => void;
 };
 
 type Drag =
@@ -85,6 +93,8 @@ export function CanvasWorkspace({
   onPageChange,
   onAddPage,
   onRemovePage,
+  readOnly,
+  onDuplicate,
 }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -109,9 +119,6 @@ export function CanvasWorkspace({
 
   /** true once the user picks their own zoom — stops auto-fit from fighting them */
   const manualZoomRef = useRef(false);
-
-
-
 
   const fitToScreen = useCallback(() => {
     const el = viewportRef.current;
@@ -224,8 +231,6 @@ export function CanvasWorkspace({
     };
   }, []);
 
-
-
   const handleMove = useCallback(
     (e: PointerEvent) => {
       const d = dragRef.current;
@@ -317,228 +322,249 @@ export function CanvasWorkspace({
       style={{ touchAction: "pan-x pan-y" }}
       className="relative min-w-0 flex-1 overflow-auto bg-canvas p-4 sm:p-8"
     >
-
       <div className="mx-auto" style={{ width: width * zoom, height: height * zoom }}>
-        <div
-          ref={canvasRef}
-          data-export-surface
-          onPointerDown={(e) => {
-            if (e.target === e.currentTarget) onSelect(null);
-          }}
-          onDragOver={(e) => {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = "copy";
-          }}
-          onDrop={(e) => {
-            e.preventDefault();
-            const assetId = e.dataTransfer.getData("application/x-asset-id");
-            if (!assetId) return;
-            const rect = e.currentTarget.getBoundingClientRect();
-            onDropAsset(assetId, (e.clientX - rect.left) / zoom, (e.clientY - rect.top) / zoom);
-          }}
-          style={{
-            backgroundColor: "#ffffff",
-            width,
-            height,
-            transform: `scale(${zoom})`,
-            transformOrigin: "0 0",
-          }}
-          className="relative overflow-hidden rounded-xl nb-shadow-lg"
-        >
-          {snap && (
+        <ContextMenu>
+          <ContextMenuTrigger asChild>
             <div
-              data-html2canvas-ignore
-              className="pointer-events-none absolute inset-0 opacity-[0.35]"
-              style={{
-                backgroundSize: `${GRID}px ${GRID}px`,
-                backgroundImage:
-                  "linear-gradient(to right, rgba(0,0,0,.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,.06) 1px, transparent 1px)",
+              ref={canvasRef}
+              data-export-surface
+              onPointerDown={(e) => {
+                if (e.target === e.currentTarget) onSelect(null);
               }}
-            />
-          )}
-
-          {pageItems.length === 0 && (
-            <p className="nb-label pointer-events-none absolute inset-x-0 top-1/2 text-center text-xs font-semibold text-muted-foreground">
-              Drag images from the library onto the board
-            </p>
-          )}
-
-          {pageItems.map((item) => {
-            const selected = item.id === selectedId;
-            const note = item.note?.trim() ?? "";
-            const noteIndex = noteOrder.get(item.id);
-            return (
-              <div
-                key={item.id}
-                style={{
-                  position: "absolute",
-                  left: item.x,
-                  top: item.y,
-                  width: item.width,
-                  height: item.height,
-                  zIndex: item.z,
-                  touchAction: "none",
-                }}
-                onPointerDown={(e) => {
-                  e.stopPropagation();
-                  if (e.pointerType !== "mouse") e.preventDefault();
-                  onSelect(item.id);
-                  setDrag({
-                    mode: "move",
-                    id: item.id,
-                    startX: e.clientX,
-                    startY: e.clientY,
-                    origX: item.x,
-                    origY: item.y,
-                  });
-                }}
-                className={`group cursor-move select-none ${
-                  selected ? "rounded-[3px] outline outline-2 outline-primary" : ""
-                }`}
-              >
-                <img
-                  src={item.src}
-                  alt={item.name}
-                  crossOrigin="anonymous"
-                  draggable={false}
-                  className="pointer-events-none h-full w-full object-cover"
+              onDragOver={(e) => {
+                if (readOnly) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "copy";
+              }}
+              onDrop={(e) => {
+                if (readOnly) return;
+                e.preventDefault();
+                const assetId = e.dataTransfer.getData("application/x-asset-id");
+                if (!assetId) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                onDropAsset(assetId, (e.clientX - rect.left) / zoom, (e.clientY - rect.top) / zoom);
+              }}
+              style={{
+                backgroundColor: "#ffffff",
+                width,
+                height,
+                transform: `scale(${zoom})`,
+                transformOrigin: "0 0",
+              }}
+              className="relative overflow-hidden rounded-xl nb-shadow-lg"
+            >
+              {snap && (
+                <div
+                  data-html2canvas-ignore
+                  className="pointer-events-none absolute inset-0 opacity-[0.35]"
+                  style={{
+                    backgroundSize: `${GRID}px ${GRID}px`,
+                    backgroundImage:
+                      "linear-gradient(to right, rgba(0,0,0,.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,.06) 1px, transparent 1px)",
+                  }}
                 />
+              )}
 
-                {note && captions && (
+              {pageItems.length === 0 && (
+                <p className="nb-label pointer-events-none absolute inset-x-0 top-1/2 text-center text-xs font-semibold text-muted-foreground">
+                  Drag images from the library onto the board
+                </p>
+              )}
+
+              {pageItems.map((item) => {
+                const selected = item.id === selectedId;
+                const note = item.note?.trim() ?? "";
+                const noteIndex = noteOrder.get(item.id);
+                return (
                   <div
-                    data-note
+                    key={item.id}
                     style={{
                       position: "absolute",
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      padding: "6px 8px",
-                      backgroundColor: "rgba(255,255,255,0.92)",
-                      color: "#2b2118",
-                      fontSize: 10,
-                      lineHeight: 1.35,
-                      maxHeight: "100%",
-                      overflow: "hidden",
-                      overflowWrap: "anywhere",
-                      whiteSpace: "pre-wrap",
+                      left: item.x,
+                      top: item.y,
+                      width: item.width,
+                      height: item.height,
+                      zIndex: item.z,
+                      touchAction: "none",
                     }}
+                    onPointerDown={(e) => {
+                      e.stopPropagation();
+                      onSelect(item.id);
+                      if (readOnly) return;
+                      if (e.pointerType !== "mouse") e.preventDefault();
+                      setDrag({
+                        mode: "move",
+                        id: item.id,
+                        startX: e.clientX,
+                        startY: e.clientY,
+                        origX: item.x,
+                        origY: item.y,
+                      });
+                    }}
+                    onContextMenu={() => onSelect(item.id)}
+                    className={`group ${readOnly ? "cursor-pointer" : "cursor-move"} select-none ${
+                      selected ? "rounded-[3px] outline outline-2 outline-primary" : ""
+                    }`}
                   >
-                    {item.noteCategory && (
-                      <span
+                    <img
+                      src={item.src}
+                      alt={item.name}
+                      crossOrigin="anonymous"
+                      draggable={false}
+                      decoding="async"
+                      className="pointer-events-none h-full w-full object-cover"
+                    />
+
+                    {note && captions && (
+                      <div
+                        data-note
                         style={{
-                          textTransform: "uppercase",
-                          letterSpacing: "0.12em",
-                          fontSize: 8,
-                          color: "#a2957f",
-                          marginRight: 6,
+                          position: "absolute",
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          padding: "6px 8px",
+                          backgroundColor: "rgba(255,255,255,0.92)",
+                          color: "#2b2118",
+                          fontSize: 10,
+                          lineHeight: 1.35,
+                          maxHeight: "100%",
+                          overflow: "hidden",
+                          overflowWrap: "anywhere",
+                          whiteSpace: "pre-wrap",
                         }}
                       >
-                        {item.noteCategory}
+                        {item.noteCategory && (
+                          <span
+                            style={{
+                              textTransform: "uppercase",
+                              letterSpacing: "0.12em",
+                              fontSize: 8,
+                              color: "#a2957f",
+                              marginRight: 6,
+                            }}
+                          >
+                            {item.noteCategory}
+                          </span>
+                        )}
+                        <span>{note}</span>
+                      </div>
+                    )}
+
+                    {note && legend && noteIndex && (
+                      <span
+                        data-note
+                        style={{
+                          position: "absolute",
+                          top: 6,
+                          left: 6,
+                          width: 20,
+                          height: 20,
+                          borderRadius: 999,
+                          backgroundColor: "rgba(255,255,255,0.94)",
+                          color: "#2b2118",
+                          fontSize: 10,
+                          fontWeight: 600,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        {noteIndex}
                       </span>
                     )}
-                    <span>{note}</span>
+
+                    {selected && !readOnly && (
+                      <>
+                        <button
+                          type="button"
+                          aria-label="Remove from board"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={() => onRemove(item.id)}
+                          data-html2canvas-ignore
+                          style={{ touchAction: "none" }}
+                          className="absolute -top-3 -right-3 rounded-full border border-border bg-card p-1.5 nb-shadow hover:bg-destructive hover:text-destructive-foreground md:p-1"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                        {CORNERS.map((c) => (
+                          <span
+                            key={c.key}
+                            data-html2canvas-ignore
+                            onPointerDown={(e) => {
+                              e.stopPropagation();
+                              if (e.pointerType !== "mouse") e.preventDefault();
+                              setDrag({
+                                mode: "resize",
+                                id: item.id,
+                                corner: c.key,
+                                startX: e.clientX,
+                                startY: e.clientY,
+                                origX: item.x,
+                                origY: item.y,
+                                origW: item.width,
+                                origH: item.height,
+                              });
+                            }}
+                            style={{ touchAction: "none" }}
+                            className={`absolute h-4 w-4 rounded-full border-2 border-primary bg-card md:h-2.5 md:w-2.5 md:border ${c.cls}`}
+                          />
+                        ))}
+                      </>
+                    )}
                   </div>
-                )}
+                );
+              })}
 
-                {note && legend && noteIndex && (
-                  <span
-                    data-note
-                    style={{
-                      position: "absolute",
-                      top: 6,
-                      left: 6,
-                      width: 20,
-                      height: 20,
-                      borderRadius: 999,
-                      backgroundColor: "rgba(255,255,255,0.94)",
-                      color: "#2b2118",
-                      fontSize: 10,
-                      fontWeight: 600,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    {noteIndex}
-                  </span>
-                )}
-
-
-
-                {selected && (
-                  <>
-                    <button
-                      type="button"
-                      aria-label="Remove from board"
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onClick={() => onRemove(item.id)}
-                      data-html2canvas-ignore
-                      style={{ touchAction: "none" }}
-                      className="absolute -top-3 -right-3 rounded-full border border-border bg-card p-1.5 nb-shadow hover:bg-destructive hover:text-destructive-foreground md:p-1"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                    {CORNERS.map((c) => (
-                      <span
-                        key={c.key}
-                        data-html2canvas-ignore
-                        onPointerDown={(e) => {
-                          e.stopPropagation();
-                          if (e.pointerType !== "mouse") e.preventDefault();
-                          setDrag({
-                            mode: "resize",
-                            id: item.id,
-                            corner: c.key,
-                            startX: e.clientX,
-                            startY: e.clientY,
-                            origX: item.x,
-                            origY: item.y,
-                            origW: item.width,
-                            origH: item.height,
-                          });
-                        }}
-                        style={{ touchAction: "none" }}
-                        className={`absolute h-4 w-4 rounded-full border-2 border-primary bg-card md:h-2.5 md:w-2.5 md:border ${c.cls}`}
-                      />
-                    ))}
-                  </>
-                )}
-              </div>
-            );
-          })}
-
-          <BoardInfoBlock
-            info={info}
-            settings={settings}
-            width={width}
-            height={height}
-            notes={
-              legend
-                ? noted.map((i, idx) => ({
-                    index: idx + 1,
-                    note: (i.note ?? "").trim(),
-                    category: i.noteCategory ?? "",
-                  }))
-                : []
-            }
-            onPointerDown={
-              settings.infoPlacement === "free"
-                ? (e) => {
-                    e.stopPropagation();
-                    onSelect(null);
-                    if (e.pointerType !== "mouse") e.preventDefault();
-                    setDrag({
-                      mode: "info",
-                      startX: e.clientX,
-                      startY: e.clientY,
-                      origX: settings.infoX,
-                      origY: settings.infoY,
-                    });
-                  }
-                : undefined
-            }
-          />
-        </div>
+              <BoardInfoBlock
+                info={info}
+                settings={settings}
+                width={width}
+                height={height}
+                notes={
+                  legend
+                    ? noted.map((i, idx) => ({
+                        index: idx + 1,
+                        note: (i.note ?? "").trim(),
+                        category: i.noteCategory ?? "",
+                      }))
+                    : []
+                }
+                onPointerDown={
+                  !readOnly && settings.infoPlacement === "free"
+                    ? (e) => {
+                        e.stopPropagation();
+                        onSelect(null);
+                        if (e.pointerType !== "mouse") e.preventDefault();
+                        setDrag({
+                          mode: "info",
+                          startX: e.clientX,
+                          startY: e.clientY,
+                          origX: settings.infoX,
+                          origY: settings.infoY,
+                        });
+                      }
+                    : undefined
+                }
+              />
+            </div>
+          </ContextMenuTrigger>
+          <ContextMenuContent>
+            <ContextMenuItem
+              disabled={!selectedId || readOnly}
+              onSelect={() => selectedId && onDuplicate(selectedId)}
+            >
+              Duplicate image
+            </ContextMenuItem>
+            <ContextMenuItem
+              disabled={!selectedId || readOnly}
+              onSelect={() => selectedId && onRemove(selectedId)}
+              className="text-destructive focus:text-destructive"
+            >
+              Delete image
+            </ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
       </div>
 
       <div className="pointer-events-auto sticky bottom-20 z-20 mx-auto mt-4 flex w-fit max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-border bg-card/95 px-2 py-1.5 nb-shadow backdrop-blur lg:bottom-2">
@@ -592,6 +618,7 @@ export function CanvasWorkspace({
           aria-label="Toggle project info on board"
           title={infoVisible ? "Hide project info" : "Show project info"}
           aria-pressed={infoVisible}
+          disabled={readOnly}
           onClick={() =>
             onSettingsChange({
               infoPlacement: infoVisible ? "none" : lastPlacementRef.current,
@@ -627,16 +654,18 @@ export function CanvasWorkspace({
         >
           <ChevronRight className="h-3.5 w-3.5" />
         </button>
-        <button
-          type="button"
-          aria-label="Add page"
-          title="Add a page"
-          onClick={onAddPage}
-          className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted"
-        >
-          <Copy className="h-3.5 w-3.5" />
-        </button>
-        {pageCount > 1 && (
+        {!readOnly && (
+          <button
+            type="button"
+            aria-label="Add page"
+            title="Add a page"
+            onClick={onAddPage}
+            className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted"
+          >
+            <Copy className="h-3.5 w-3.5" />
+          </button>
+        )}
+        {pageCount > 1 && !readOnly && (
           <button
             type="button"
             aria-label="Delete this page"
@@ -648,7 +677,6 @@ export function CanvasWorkspace({
           </button>
         )}
       </div>
-
     </div>
   );
 }

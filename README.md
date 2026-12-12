@@ -14,13 +14,13 @@ The application should have:
 
 • Canvas items must support:
 
-  - click and drag movement
+- click and drag movement
 
-  - corner resizing
+- corner resizing
 
-  - maintaining z-index
+- maintaining z-index
 
-  - absolute positioning
+- absolute positioning
 
 Add a right sidebar called "Project Info".
 
@@ -60,3 +60,20 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Collaboration and account recovery
+
+Apply the SQL migrations in `supabase/migrations` to enable board sharing. Board owners can add
+collaborators by email and assign Viewer or Editor access. Invitees sign in (or create an account)
+with that same email; this flow does not send an invitation email. Editors' changes are saved to the
+shared board and synchronized to other open sessions. Saves use the board's last-updated timestamp
+to avoid silently replacing a newer saved version.
+
+Password reset links use the `/auth?mode=reset` route. Add the deployed site URL and this reset
+redirect URL to the Supabase Auth URL allow list.
+
+## Installable app
+
+The app includes a web manifest and service worker. When deployed over HTTPS, browsers that support
+installation can offer **Install app** or **Add to Home Screen**. The service worker caches static
+app resources; authenticated board data is not cached for offline use.

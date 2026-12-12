@@ -16,11 +16,19 @@ type Props = {
   onRemove: (id: string) => void;
   onAdd: (asset: Asset) => void;
   onImport: (assets: Asset[]) => void;
+  readOnly?: boolean;
 };
 
 type Tab = "uploads" | "imported";
 
-export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Props) {
+export function AssetLibrary({
+  assets,
+  onUpload,
+  onRemove,
+  onAdd,
+  onImport,
+  readOnly = false,
+}: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState<Tab>("uploads");
   const [account, setAccount] = useState<typeof MOCK_ACCOUNT | null>(null);
@@ -75,6 +83,7 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
           variant="outline"
           className="h-11 w-full md:h-9"
           onClick={() => inputRef.current?.click()}
+          disabled={readOnly}
         >
           <ImagePlus className="h-4 w-4" />
           Upload images
@@ -102,7 +111,6 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
         ))}
       </div>
 
-
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-3 pb-4">
         {visible.length === 0 ? (
           <p className="px-1 py-6 text-xs leading-relaxed font-medium">
@@ -123,25 +131,30 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
                     e.dataTransfer.setData("application/x-asset-id", asset.id);
                     e.dataTransfer.effectAllowed = "copy";
                   }}
-                  onDoubleClick={() => onAdd(asset)}
-                  className="aspect-square w-full cursor-grab border border-border object-cover active:cursor-grabbing"
+                  onDoubleClick={() => !readOnly && onAdd(asset)}
+                  loading="lazy"
+                  decoding="async"
+                  className={`aspect-square w-full border border-border object-cover ${readOnly ? "" : "cursor-grab active:cursor-grabbing"}`}
                 />
                 <button
                   type="button"
                   aria-label={`Add ${asset.name} to board`}
                   onClick={() => onAdd(asset)}
-                  className="absolute bottom-1 left-1 rounded-md border border-border bg-card p-1 opacity-0 transition group-hover:opacity-100 hover:bg-secondary md:opacity-0 max-md:opacity-100"
+                  disabled={readOnly}
+                  className="absolute bottom-1 left-1 rounded-md border border-border bg-card p-1 opacity-0 transition group-hover:opacity-100 hover:bg-secondary disabled:hidden md:opacity-0 max-md:opacity-100"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
-                <button
-                  type="button"
-                  aria-label={`Remove ${asset.name}`}
-                  onClick={() => onRemove(asset.id)}
-                  className="absolute top-1 right-1 border border-border bg-card p-1 opacity-0 transition group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                {!readOnly && (
+                  <button
+                    type="button"
+                    aria-label={`Remove ${asset.name}`}
+                    onClick={() => onRemove(asset.id)}
+                    className="absolute top-1 right-1 border border-border bg-card p-1 opacity-0 transition group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -150,9 +163,7 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
 
       <div className="border-t border-border p-3">
         <div className="mb-2 flex items-center justify-between">
-          <h3 className="font-display text-[11px] font-semibold tracking-normal">
-            Pinterest
-          </h3>
+          <h3 className="font-display text-[11px] font-semibold tracking-normal">Pinterest</h3>
           {account && (
             <span className="flex items-center gap-1 border border-border bg-secondary px-1.5 py-0.5 text-[10px] font-semibold">
               <Check className="h-3 w-3" />
@@ -167,7 +178,7 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
             size="sm"
             className="w-full"
             onClick={handleConnect}
-            disabled={connecting}
+            disabled={connecting || readOnly}
           >
             {connecting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {connecting ? "Connecting…" : "Connect Pinterest"}
@@ -179,7 +190,7 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
                 <button
                   type="button"
                   onClick={() => handleImport(board)}
-                  disabled={importingId === board.id}
+                  disabled={importingId === board.id || readOnly}
                   className="group w-full text-left"
                 >
                   <span className="relative block">
@@ -195,7 +206,9 @@ export function AssetLibrary({ assets, onUpload, onRemove, onAdd, onImport }: Pr
                       </span>
                     )}
                   </span>
-                  <span className="mt-1 block truncate text-[11px] leading-tight font-bold">{board.name}</span>
+                  <span className="mt-1 block truncate text-[11px] leading-tight font-bold">
+                    {board.name}
+                  </span>
                   <span className="block text-[10px] font-medium text-muted-foreground">
                     {board.pinCount} pins
                   </span>

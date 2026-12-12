@@ -52,7 +52,7 @@ function DashboardPage() {
     (async () => {
       const { data, error } = await supabase
         .from("moodboards")
-        .select("*")
+        .select("id, user_id, name, description, user_role, thumbnail_url, updated_at")
         .order("updated_at", { ascending: false });
       if (cancelled) return;
       if (error) {
@@ -158,19 +158,26 @@ function DashboardPage() {
                       <span className="nb-label inline-block border border-border bg-secondary px-2 py-0.5 text-[10px] font-semibold">
                         {board.user_role || "No role set"}
                       </span>
+                      {board.user_id !== user?.id && (
+                        <span className="ml-2 inline-block border border-border px-2 py-0.5 text-[10px] font-semibold">
+                          Shared with you
+                        </span>
+                      )}
                       <p className="line-clamp-2 pt-1 text-sm leading-relaxed font-medium">
                         {board.description || "No description yet."}
                       </p>
                     </div>
                   </Link>
-                  <button
-                    type="button"
-                    aria-label={`Delete ${board.name}`}
-                    onClick={() => handleDelete(board.id)}
-                    className="absolute top-2 right-2 border border-border bg-card p-1.5 opacity-0 transition group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  {board.user_id === user?.id && (
+                    <button
+                      type="button"
+                      aria-label={`Delete ${board.name}`}
+                      onClick={() => handleDelete(board.id)}
+                      className="absolute top-2 right-2 border border-border bg-card p-1.5 opacity-0 transition group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
               ))}
         </div>

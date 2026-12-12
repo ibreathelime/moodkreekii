@@ -483,7 +483,7 @@ export function CanvasWorkspace({
                           onClick={() => onRemove(item.id)}
                           data-html2canvas-ignore
                           style={{ touchAction: "none" }}
-                          className="absolute -top-3 -right-3 rounded-full border border-border bg-card p-1.5 nb-shadow hover:bg-destructive hover:text-destructive-foreground md:p-1"
+                          className="absolute -top-3 -right-3 grid h-11 w-11 place-items-center rounded-full border border-border bg-card nb-shadow hover:bg-destructive hover:text-destructive-foreground md:h-7 md:w-7 md:p-1"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -507,7 +507,7 @@ export function CanvasWorkspace({
                               });
                             }}
                             style={{ touchAction: "none" }}
-                            className={`absolute h-4 w-4 rounded-full border-2 border-primary bg-card md:h-2.5 md:w-2.5 md:border ${c.cls}`}
+                            className={`absolute h-6 w-6 rounded-full border-2 border-primary bg-card md:h-2.5 md:w-2.5 md:border ${c.cls}`}
                           />
                         ))}
                       </>
@@ -567,12 +567,12 @@ export function CanvasWorkspace({
         </ContextMenu>
       </div>
 
-      <div className="pointer-events-auto sticky bottom-20 z-20 mx-auto mt-4 flex w-fit max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-border bg-card/95 px-2 py-1.5 nb-shadow backdrop-blur lg:bottom-2">
+      <div className="pointer-events-auto sticky bottom-20 z-20 mx-auto mt-4 flex w-full max-w-[calc(100vw-2rem)] flex-nowrap items-center justify-start gap-1 overflow-x-auto rounded-full border border-border bg-card/95 px-2 py-1.5 nb-shadow backdrop-blur md:w-fit md:max-w-full md:flex-wrap md:justify-center md:overflow-visible lg:bottom-2">
         <button
           type="button"
           aria-label="Zoom out"
           onClick={() => setManualZoom((z) => z / 1.2)}
-          className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-muted md:h-7 md:w-7"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>
@@ -580,7 +580,7 @@ export function CanvasWorkspace({
           type="button"
           title="Reset to 100%"
           onClick={() => setManualZoom(() => 1)}
-          className="w-12 rounded-full text-center text-xs font-semibold tabular-nums hover:bg-muted"
+          className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-center text-xs font-semibold tabular-nums hover:bg-muted md:h-7 md:w-12"
         >
           {Math.round(zoom * 100)}%
         </button>
@@ -588,7 +588,7 @@ export function CanvasWorkspace({
           type="button"
           aria-label="Zoom in"
           onClick={() => setManualZoom((z) => z * 1.2)}
-          className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-muted md:h-7 md:w-7"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
@@ -597,7 +597,7 @@ export function CanvasWorkspace({
           aria-label="Fit to screen"
           title="Fit to screen"
           onClick={fitToScreen}
-          className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-muted md:h-7 md:w-7"
         >
           <Maximize className="h-3.5 w-3.5" />
         </button>
@@ -607,7 +607,7 @@ export function CanvasWorkspace({
           title="Snap to grid"
           aria-pressed={snap}
           onClick={() => setSnap((s) => !s)}
-          className={`grid h-7 w-7 place-items-center rounded-full hover:bg-muted ${
+          className={`grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-muted md:h-7 md:w-7 ${
             snap ? "bg-primary text-primary-foreground hover:bg-primary/90" : ""
           }`}
         >
@@ -624,7 +624,7 @@ export function CanvasWorkspace({
               infoPlacement: infoVisible ? "none" : lastPlacementRef.current,
             })
           }
-          className={`grid h-7 w-7 place-items-center rounded-full hover:bg-muted ${
+          className={`grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-muted md:h-7 md:w-7 ${
             infoVisible ? "bg-primary text-primary-foreground hover:bg-primary/90" : ""
           }`}
         >
@@ -638,11 +638,11 @@ export function CanvasWorkspace({
           aria-label="Previous page"
           disabled={page === 0}
           onClick={() => onPageChange(page - 1)}
-          className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted disabled:opacity-35"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-muted disabled:opacity-35 md:h-7 md:w-7"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
         </button>
-        <span className="px-1 text-xs font-semibold tabular-nums">
+        <span className="inline-flex h-11 shrink-0 items-center px-1 text-xs font-semibold tabular-nums md:h-auto">
           {page + 1}/{pageCount}
         </span>
         <button
@@ -650,7 +650,7 @@ export function CanvasWorkspace({
           aria-label="Next page"
           disabled={page >= pageCount - 1}
           onClick={() => onPageChange(page + 1)}
-          className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted disabled:opacity-35"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-muted disabled:opacity-35 md:h-7 md:w-7"
         >
           <ChevronRight className="h-3.5 w-3.5" />
         </button>
@@ -660,7 +660,7 @@ export function CanvasWorkspace({
             aria-label="Add page"
             title="Add a page"
             onClick={onAddPage}
-            className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-muted md:h-7 md:w-7"
           >
             <Copy className="h-3.5 w-3.5" />
           </button>
@@ -671,7 +671,7 @@ export function CanvasWorkspace({
             aria-label="Delete this page"
             title="Delete this page"
             onClick={onRemovePage}
-            className="grid h-7 w-7 place-items-center rounded-full hover:bg-destructive hover:text-destructive-foreground"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-destructive hover:text-destructive-foreground md:h-7 md:w-7"
           >
             <X className="h-3.5 w-3.5" />
           </button>

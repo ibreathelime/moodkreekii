@@ -1,4 +1,13 @@
-import { ArrowLeft, LayoutGrid, Redo2, Save, Undo2 } from "lucide-react";
+import {
+  ArrowLeft,
+  LayoutGrid,
+  Redo2,
+  RectangleHorizontal,
+  RectangleVertical,
+  Save,
+  Square,
+  Undo2,
+} from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { AccentPicker, ThemeToggle } from "@/components/ThemeToggle";
@@ -9,10 +18,16 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LAYOUT_STRUCTURES, type LayoutStructure } from "@/lib/board-presets";
+import {
+  LAYOUT_STRUCTURES,
+  type LayoutStructure,
+  type Orientation,
+} from "@/lib/board-presets";
 import { BoardShareDialog } from "./BoardShareDialog";
 
 type Props = {
@@ -23,6 +38,8 @@ type Props = {
   onExport: (options: ExportOptions) => void;
   pageCount: number;
   onLayout: (structure: LayoutStructure) => void;
+  orientation: Orientation;
+  onOrientationChange: (orientation: Orientation) => void;
   onUndo: () => void;
   onRedo: () => void;
   canUndo: boolean;
@@ -41,6 +58,8 @@ export function TopBar({
   onSave,
   onExport,
   onLayout,
+  orientation,
+  onOrientationChange,
   onUndo,
   onRedo,
   canUndo,
@@ -74,7 +93,13 @@ export function TopBar({
         {/* primary actions stay on the identity row on mobile */}
         <div className="flex shrink-0 items-center gap-2 sm:hidden">
           {!readOnly && (
-            <Button variant="outline" size="sm" className="h-9" onClick={onSave} disabled={saving}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-11 md:h-8"
+              onClick={onSave}
+              disabled={saving}
+            >
               <Save className="h-4 w-4" />
               {saving ? "Saving…" : "Save"}
             </Button>
@@ -91,15 +116,17 @@ export function TopBar({
             Boards
           </Link>
         </Button>
-        <ThemeToggle className="h-8 w-8" />
-        <AccentPicker className="h-8 w-8" />
-        {canShare && boardId !== "new" && <BoardShareDialog boardId={boardId} />}
+        <ThemeToggle className="h-11 w-11 md:h-8 md:w-8" />
+        <AccentPicker className="h-11 w-11 md:h-8 md:w-8" />
+        {canShare && boardId !== "new" && (
+          <BoardShareDialog boardId={boardId} className="h-11 md:h-8" />
+        )}
         {!readOnly && (
           <div className="flex items-center gap-1">
             <Button
               variant="outline"
               size="icon"
-              className="h-8 w-8"
+              className="h-11 w-11 md:h-8 md:w-8"
               aria-label="Undo"
               title="Undo (Ctrl+Z)"
               onClick={onUndo}
@@ -110,7 +137,7 @@ export function TopBar({
             <Button
               variant="outline"
               size="icon"
-              className="h-8 w-8"
+              className="h-11 w-11 md:h-8 md:w-8"
               aria-label="Redo"
               title="Redo (Ctrl+Shift+Z)"
               onClick={onRedo}
@@ -123,7 +150,7 @@ export function TopBar({
         {!readOnly && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="secondary" size="sm">
+              <Button variant="secondary" size="sm" className="h-11 md:h-8">
                 <LayoutGrid className="h-4 w-4" />
                 Layout
               </Button>
@@ -149,6 +176,42 @@ export function TopBar({
                   {l.label}
                 </DropdownMenuItem>
               ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        {!readOnly && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-11 capitalize md:h-8"
+                aria-label={`Board orientation: ${orientation}`}
+              >
+                {orientation === "landscape" ? (
+                  <RectangleHorizontal className="h-4 w-4" />
+                ) : orientation === "portrait" ? (
+                  <RectangleVertical className="h-4 w-4" />
+                ) : (
+                  <Square className="h-4 w-4" />
+                )}
+                {orientation}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-40">
+              <DropdownMenuLabel>Board orientation</DropdownMenuLabel>
+              <DropdownMenuRadioGroup
+                value={orientation}
+                onValueChange={(value) => {
+                  if (value === "landscape" || value === "portrait" || value === "square") {
+                    onOrientationChange(value);
+                  }
+                }}
+              >
+                <DropdownMenuRadioItem value="landscape">Landscape</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="portrait">Portrait</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="square">Square</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         )}

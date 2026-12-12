@@ -11,10 +11,12 @@ import { useHistory } from "@/hooks/useHistory";
 import { applyLayout } from "@/lib/auto-layout";
 import {
   DEFAULT_SETTINGS,
+  BOARD_SIZES,
   contentArea,
   sizeById,
   type BoardSettings,
   type LayoutStructure,
+  type Orientation,
 } from "@/lib/board-presets";
 import {
   DEFAULT_INFO,
@@ -279,6 +281,11 @@ function BoardPage() {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Some images could not be uploaded.");
     }
+  };
+
+  const handleOrientationChange = (orientation: Orientation) => {
+    const preset = BOARD_SIZES.find((entry) => entry.orientation === orientation);
+    if (preset) setSettings((current) => ({ ...current, sizeId: preset.id }));
   };
 
   const handleUpdate = useCallback(
@@ -573,7 +580,7 @@ function BoardPage() {
 
   if (loading) {
     return (
-      <div className="nb-label grid h-screen place-items-center bg-background text-xs font-semibold">
+      <div className="nb-label grid h-dvh place-items-center bg-background text-xs font-semibold">
         Loading board…
       </div>
     );
@@ -611,7 +618,7 @@ function BoardPage() {
   );
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background font-sans text-foreground">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background font-sans text-foreground">
       <TopBar
         boardName={info.name}
         userName={info.userName}
@@ -619,7 +626,8 @@ function BoardPage() {
         onSave={handleSave}
         onExport={handleExport}
         onLayout={handleLayout}
-
+        orientation={size.orientation}
+        onOrientationChange={handleOrientationChange}
         onUndo={history.undo}
         onRedo={history.redo}
         canUndo={history.canUndo}
@@ -671,7 +679,7 @@ function BoardPage() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="h-9 rounded-full px-3"
+                  className="h-11 rounded-full px-3"
                   aria-label="Open asset library"
                 >
                   <Images className="h-4 w-4" />
@@ -691,7 +699,7 @@ function BoardPage() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="h-9 rounded-full px-3"
+                  className="h-11 rounded-full px-3"
                   aria-label="Open project info"
                 >
                   <PanelRight className="h-4 w-4" />

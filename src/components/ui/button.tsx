@@ -17,10 +17,10 @@ const buttonVariants = cva(
         link: "border-transparent shadow-none text-foreground underline underline-offset-4",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 px-3 text-[13px]",
+        default: "h-11 px-4 py-2 md:h-9",
+        sm: "h-11 px-3 text-[13px] md:h-8",
         lg: "h-11 px-6 text-[15px]",
-        icon: "h-9 w-9",
+        icon: "h-11 w-11 md:h-9 md:w-9",
       },
     },
     defaultVariants: {

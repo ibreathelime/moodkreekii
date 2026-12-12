@@ -101,7 +101,7 @@ export function AssetLibrary({
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`flex h-10 items-center justify-center gap-1 rounded-md border border-border px-2 font-display text-[11px] leading-none font-semibold transition md:h-8 ${
+            className={`flex h-11 items-center justify-center gap-1 rounded-md border border-border px-2 font-display text-[11px] leading-none font-semibold transition md:h-8 ${
               tab === key ? "nb-shadow-sm bg-secondary" : "bg-card hover:bg-muted"
             }`}
           >
@@ -141,7 +141,7 @@ export function AssetLibrary({
                   aria-label={`Add ${asset.name} to board`}
                   onClick={() => onAdd(asset)}
                   disabled={readOnly}
-                  className="absolute bottom-1 left-1 rounded-md border border-border bg-card p-1 opacity-0 transition group-hover:opacity-100 hover:bg-secondary disabled:hidden md:opacity-0 max-md:opacity-100"
+                  className="absolute bottom-1 left-1 grid h-11 w-11 place-items-center rounded-md border border-border bg-card opacity-0 transition group-hover:opacity-100 hover:bg-secondary disabled:hidden md:h-7 md:w-7 md:p-1 md:opacity-0 max-md:opacity-100"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -150,7 +150,7 @@ export function AssetLibrary({
                     type="button"
                     aria-label={`Remove ${asset.name}`}
                     onClick={() => onRemove(asset.id)}
-                    className="absolute top-1 right-1 border border-border bg-card p-1 opacity-0 transition group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
+                    className="absolute top-1 right-1 grid h-11 w-11 place-items-center border border-border bg-card opacity-0 transition group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground md:h-7 md:w-7 md:p-1"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

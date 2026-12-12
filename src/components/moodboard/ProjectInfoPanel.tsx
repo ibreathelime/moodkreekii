@@ -221,7 +221,7 @@ export function ProjectInfoPanel({
               </SelectContent>
             </Select>
             <p className="text-[11px] text-muted-foreground">
-              {size.width} × {size.height} px · {size.orientation}
+              {size.width} × {size.height} px
             </p>
           </div>
 

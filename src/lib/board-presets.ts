@@ -9,13 +9,49 @@ export type BoardSize = {
 };
 
 export const BOARD_SIZES: BoardSize[] = [
-  { id: "landscape-16-9", label: "Widescreen 16:9", orientation: "landscape", width: 1600, height: 900 },
-  { id: "landscape-a4", label: "A4 Landscape", orientation: "landscape", width: 1414, height: 1000 },
-  { id: "landscape-3-2", label: "Classic 3:2", orientation: "landscape", width: 1500, height: 1000 },
+  {
+    id: "landscape-16-9",
+    label: "Widescreen 16:9",
+    orientation: "landscape",
+    width: 1600,
+    height: 900,
+  },
+  {
+    id: "landscape-a4",
+    label: "A4 Landscape",
+    orientation: "landscape",
+    width: 1414,
+    height: 1000,
+  },
+  {
+    id: "landscape-3-2",
+    label: "Classic 3:2",
+    orientation: "landscape",
+    width: 1500,
+    height: 1000,
+  },
   { id: "square", label: "Square 1:1", orientation: "square", width: 1200, height: 1200 },
-  { id: "portrait-a4", label: "A4 Portrait", orientation: "portrait", width: 1000, height: 1414 },
-  { id: "portrait-4-5", label: "Print 4:5", orientation: "portrait", width: 1200, height: 1500 },
-  { id: "portrait-story", label: "Story 9:16", orientation: "portrait", width: 900, height: 1600 },
+  {
+    id: "portrait-a4",
+    label: "A4 Portrait",
+    orientation: "portrait",
+    width: 1000,
+    height: 1414,
+  },
+  {
+    id: "portrait-4-5",
+    label: "Print 4:5",
+    orientation: "portrait",
+    width: 1200,
+    height: 1500,
+  },
+  {
+    id: "portrait-story",
+    label: "Story 9:16",
+    orientation: "portrait",
+    width: 900,
+    height: 1600,
+  },
 ];
 
 export const DEFAULT_SIZE_ID = "landscape-16-9";

@@ -69,6 +69,31 @@ with that same email; this flow does not send an invitation email. Editors' chan
 shared board and synchronized to other open sessions. Saves use the board's last-updated timestamp
 to avoid silently replacing a newer saved version.
 
+### Apply the collaboration migration
+
+The Supabase project reference is set in `supabase/config.toml`. From the repository root, install
+and authenticate the Supabase CLI if needed, then link the project and inspect its migration state:
+
+```sh
+npx supabase login
+npx supabase link --project-ref ofgdpuvkumopfpragqiv
+npx supabase migration list --linked
+npx supabase db push --dry-run --linked
+```
+
+Before applying anything, confirm the dry run proposes only the expected pending migration,
+`20261212114000_board_collaboration.sql`. If it reports other pending migrations or a migration
+history mismatch, stop and resolve that with the project owner rather than resetting or repairing
+remote migration history. Once the dry run is correct, apply and verify:
+
+```sh
+npx supabase db push --linked
+npx supabase migration list --linked
+```
+
+Do not run the migration SQL in the Dashboard SQL Editor as a substitute for this process; doing so
+does not record it in Supabase's migration history.
+
 Password reset links use the `/auth?mode=reset` route. Add the deployed site URL and this reset
 redirect URL to the Supabase Auth URL allow list.
 

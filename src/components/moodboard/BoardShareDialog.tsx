@@ -28,7 +28,13 @@ type Collaborator = {
   role: "viewer" | "editor";
 };
 
-export function BoardShareDialog({ boardId }: { boardId: string }) {
+export function BoardShareDialog({
+  boardId,
+  className,
+}: {
+  boardId: string;
+  className?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"viewer" | "editor">("viewer");
@@ -109,12 +115,12 @@ export function BoardShareDialog({ boardId }: { boardId: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" className={className}>
           <Share2 className="h-4 w-4" />
           Share
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Share this board</DialogTitle>
           <DialogDescription>
